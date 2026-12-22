@@ -1,0 +1,194 @@
+name: Android release
+
+# Builds the Android APK (arm64-v8a) with the same process as the local
+# "Android build" in STADIUM.md: provision the lib/ checkouts, build the
+# recompiler generator (N64RecompCLI) to generate the game code, run the
+# Windows build (build_ssanne.bat) first - the Android build runs its host
+# file_to_c.exe - install the Android SDK layout that tools\android_build.ps1
+# expects, bump the version in android/app/build.gradle, run
+# tools\android_build.ps1 -Release, then attach the APK to a GitHub Release.
+#
+# Required repository secrets (the release keystore):
+#   STADIUM_RELEASE_STORE        base64 of the release .jks
+#   STADIUM_RELEASE_STORE_PASSWORD
+#   STADIUM_RELEASE_KEY_ALIAS
+#   STADIUM_RELEASE_KEY_PASSWORD
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-release
+  cancel-in-progress: false
+
+jobs:
+  android:
+    runs-on: windows-latest
+    env:
+      # Gradle exposes these as project properties (see the signingConfig in
+      # android/app/build.gradle). The store file path is fixed here; the file
+      # itself is written from the STADIUM_RELEASE_STORE secret in the
+      # "Install the release keystore" step.
+      ORG_GRADLE_PROJECT_STADIUM_RELEASE_STORE: ${{ runner.temp }}/stadiumrecomp-release.jks
+      ORG_GRADLE_PROJECT_STADIUM_RELEASE_STORE_PASSWORD: ${{ secrets.STADIUM_RELEASE_STORE_PASSWORD }}
+      ORG_GRADLE_PROJECT_STADIUM_RELEASE_KEY_ALIAS: ${{ secrets.STADIUM_RELEASE_KEY_ALIAS }}
+      ORG_GRADLE_PROJECT_STADIUM_RELEASE_KEY_PASSWORD: ${{ secrets.STADIUM_RELEASE_KEY_PASSWORD }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Init submodules
+        run: git submodule update --init --recursive
+
+      - name: Provision n64recomp checkout
+        shell: bash
+        run: |
+          set -e
+          if [ ! -d n64recomp/.git ]; then
+            git clone --depth 1 https://github.com/N64Recomp/N64Recomp.git n64recomp
+          fi
+
+      - name: Provision lib/ (runtime, rt64, engine)
+        shell: powershell
+        run: powershell -ExecutionPolicy Bypass -File tools\setup_libs.ps1
+
+      - name: Build the recompiler generator (N64RecompCLI) and generate the game code
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          cmake -S n64recomp -B n64recomp\build -G "Visual Studio 17 2022" -DCMAKE_BUILD_TYPE=Release
+          cmake --build n64recomp\build --target N64RecompCLI
+          $exe = Get-ChildItem -Path n64recomp\build -Recurse -Filter 'N64Recomp.exe' | Select-Object -First 1
+          if (-not $exe) { throw 'N64Recomp.exe not found' }
+          & $exe.FullName game.toml
+
+      - name: Windows build (produces build\file_to_c.exe, needed by the Android build)
+        shell: powershell
+        run: powershell -ExecutionPolicy Bypass -File build_ssanne.bat
+
+      - name: Install the Android SDK layout expected by tools\android_build.ps1
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $androidHome = Join-Path $env:LOCALAPPDATA 'Android'
+          $sdkRoot = Join-Path $androidHome 'Sdk'
+          New-Item -ItemType Directory -Force -Path $sdkRoot | Out-Null
+
+          # command line tools, for sdkmanager
+          $tmp = Join-Path $env:RUNNER_TEMP 'cmdline-tools'
+          if (-not (Test-Path $tmp)) {
+            $zip = Join-Path $env:RUNNER_TEMP 'cmdtools.zip'
+            Invoke-WebRequest -Uri 'https://dl.google.com/android/repository/commandlinetools-windows-11076708_latest.zip' -OutFile $zip
+            Expand-Archive $zip -DestinationPath $tmp -Force
+          }
+          $sdkmanagerExe = (Get-ChildItem -Path $tmp -Recurse -Filter 'sdkmanager.bat' | Select-Object -First 1).FullName
+          if (-not $sdkmanagerExe) { throw 'sdkmanager not found' }
+          echo y | & $sdkmanagerExe --sdk_root=$sdkRoot --licenses
+          & $sdkmanagerExe --sdk_root=$sdkRoot "ndk;27.1.12297006" "cmake;3.22.1" "platforms;android-34" "build-tools;34.0.0" "platform-tools"
+
+          # JDK 17 (Temurin) for Gradle
+          $jdkZip = Join-Path $env:RUNNER_TEMP 'jdk17.zip'
+          Invoke-WebRequest -Uri 'https://api.adoptium.net/v3/binary/latest/17/ga/windows/x64/jdk/hotspot/normal/eclipse' -OutFile $jdkZip
+          Expand-Archive $jdkZip -DestinationPath $androidHome -Force
+          $jdkDir = Get-ChildItem -Path $androidHome -Directory | Where-Object { $_.Name -like 'jdk-17*' } | Select-Object -First 1
+          if (-not $jdkDir) { throw 'JDK not found' }
+          Move-Item -Path $jdkDir.FullName -Destination (Join-Path $androidHome 'jdk-17') -Force
+
+          # Gradle 8.0 (tools\android_build.ps1 expects gradle-8.0\bin\gradle.bat)
+          $gradleZip = Join-Path $env:RUNNER_TEMP 'gradle-8.0-bin.zip'
+          Invoke-WebRequest -Uri 'https://services.gradle.org/distributions/gradle-8.0-bin.zip' -OutFile $gradleZip
+          Expand-Archive $gradleZip -DestinationPath $androidHome -Force
+
+      - name: Install the release keystore
+        shell: powershell
+        run: |
+          $store = "${env:ORG_GRADLE_PROJECT_STADIUM_RELEASE_STORE}"
+          $b64 = "${{ secrets.STADIUM_RELEASE_STORE }}"
+          if (-not $b64) { throw 'secret STADIUM_RELEASE_STORE (base64 of the .jks) is missing' }
+          [IO.File]::WriteAllBytes($store, [Convert]::FromBase64String($b64))
+
+      - name: Set version (versionCode/versionName)
+        shell: powershell
+        run: |
+          $path = 'android\app\build.gradle'
+          $text = Get-Content $path -Raw
+          if ($env:GITHUB_REF -like 'refs/tags/*') {
+            $tag = $env:GITHUB_REF -replace '^refs/tags/', ''
+            $versionName = $tag.TrimStart('v')
+          } else {
+            $versionName = 'dev'
+          }
+          $m = [regex]::Match($text, 'versionCode\s+(\d+)')
+          if (-not $m.Success) { throw 'versionCode not found in android/app/build.gradle' }
+          $newCode = [int]$m.Groups[1].Value + 1
+          $text = $text -replace 'versionCode\s+\d+', 'versionCode ' + $newCode
+          $text = $text -replace 'versionName\s+"[^"]*"', 'versionName "' + $versionName + '"'
+          Set-Content -Path $path -Value $text
+
+      - name: Build the Android APK (release)
+        shell: powershell
+        run: powershell -ExecutionPolicy Bypass -File tools\android_build.ps1 -Release
+
+      - name: Locate the APK and name it for the release
+        shell: powershell
+        run: |
+          $text = Get-Content 'android\app\build.gradle' -Raw
+          $codeMatch = [regex]::Match($text, 'versionCode\s+(\d+)')
+          if (-not $codeMatch.Success) { throw 'versionCode not found in android/app/build.gradle' }
+          $code = $codeMatch.Groups[1].Value
+          $nameMatch = [regex]::Match($text, 'versionName\s+"([^"]*)"')
+          if (-not $nameMatch.Success) { throw 'versionName not found in android/app/build.gradle' }
+          $name = $nameMatch.Groups[1].Value
+          $apk = Get-ChildItem -Path 'android\app\build\outputs' -Filter 'app-release.apk' |
+            Select-Object -First 1
+          if (-not $apk) { throw 'app-release.apk not found under android\app\build\outputs' }
+          $dest = "StadiumRecomp-android-$name-$code.apk"
+          Copy-Item $apk.FullName $dest
+          Write-Host "APK: $dest"
+
+      - name: Generate changelog
+        shell: bash
+        run: |
+          set -e
+          versionName=$(sed -n 's/.*versionName "\([^"]*\)".*/\1/p' android/app/build.gradle)
+          {
+            echo "# Changelog"
+            echo
+            echo "## $versionName"
+            echo
+          } > CHANGELOG.md
+          last=$(git describe --tags --abbrev=0 2>/dev/null || true)
+          if [ -n "$last" ]; then
+            range="$last..HEAD"
+            git log --pretty=format:"- %s" "$range" >> CHANGELOG.md
+          else
+            git log --pretty=format:"- %s" >> CHANGELOG.md
+          fi
+          echo >> CHANGELOG.md
+          if [ -f "_release_notes_$versionName.md" ]; then
+            cat "_release_notes_$versionName.md" >> CHANGELOG.md
+          fi
+
+      - name: Create/update the GitHub Release and upload the APK
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then
+            TAG="${GITHUB_REF#refs/tags/}"
+          else
+            TAG="${GITHUB_REF#refs/heads/}"
+          fi
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release edit "$TAG" --title "$TAG" --notes-file CHANGELOG.md
+          else
+            gh release create "$TAG" --title "$TAG" --notes-file CHANGELOG.md
+          fi
+          gh release upload "$TAG" StadiumRecomp-android-*.apk --clobber
