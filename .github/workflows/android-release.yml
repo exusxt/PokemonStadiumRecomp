@@ -30,10 +30,8 @@ jobs:
     runs-on: windows-latest
     env:
       # Gradle exposes these as project properties (see the signingConfig in
-      # android/app/build.gradle). The store file path is fixed here; the file
-      # itself is written from the STADIUM_RELEASE_STORE secret in the
-      # "Install the release keystore" step.
-      ORG_GRADLE_PROJECT_STADIUM_RELEASE_STORE: ${{ runner.temp }}/stadiumrecomp-release.jks
+      # android/app/build.gradle). The store file path is written to
+      # $GITHUB_ENV by the "Install the release keystore" step.
       ORG_GRADLE_PROJECT_STADIUM_RELEASE_STORE_PASSWORD: ${{ secrets.STADIUM_RELEASE_STORE_PASSWORD }}
       ORG_GRADLE_PROJECT_STADIUM_RELEASE_KEY_ALIAS: ${{ secrets.STADIUM_RELEASE_KEY_ALIAS }}
       ORG_GRADLE_PROJECT_STADIUM_RELEASE_KEY_PASSWORD: ${{ secrets.STADIUM_RELEASE_KEY_PASSWORD }}
@@ -108,10 +106,12 @@ jobs:
       - name: Install the release keystore
         shell: powershell
         run: |
-          $store = "${env:ORG_GRADLE_PROJECT_STADIUM_RELEASE_STORE}"
+          $store = Join-Path $env:RUNNER_TEMP 'stadiumrecomp-release.jks'
           $b64 = "${{ secrets.STADIUM_RELEASE_STORE }}"
           if (-not $b64) { throw 'secret STADIUM_RELEASE_STORE (base64 of the .jks) is missing' }
           [IO.File]::WriteAllBytes($store, [Convert]::FromBase64String($b64))
+          # Gradle picks this up as the project property STADIUM_RELEASE_STORE.
+          Add-Content -Path $env:GITHUB_ENV -Value "ORG_GRADLE_PROJECT_STADIUM_RELEASE_STORE=$store"
 
       - name: Set version (versionCode/versionName)
         shell: powershell
@@ -145,7 +145,7 @@ jobs:
           $nameMatch = [regex]::Match($text, 'versionName\s+"([^"]*)"')
           if (-not $nameMatch.Success) { throw 'versionName not found in android/app/build.gradle' }
           $name = $nameMatch.Groups[1].Value
-          $apk = Get-ChildItem -Path 'android\app\build\outputs' -Filter 'app-release.apk' |
+          $apk = Get-ChildItem -Path 'android\app\build\outputs' -Filter 'app-release.apk' -Recurse |
             Select-Object -First 1
           if (-not $apk) { throw 'app-release.apk not found under android\app\build\outputs' }
           $dest = "StadiumRecomp-android-$name-$code.apk"
