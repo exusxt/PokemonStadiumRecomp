@@ -27,7 +27,7 @@ concurrency:
 
 jobs:
   android:
-    runs-on: windows-latest
+    runs-on: windows-2022
     env:
       # Gradle exposes these as project properties (see the signingConfig in
       # android/app/build.gradle). The store file path is written to
