@@ -26,8 +26,16 @@ function Get-Repo($name, $url, $ref) {
 # any already applied.
 function Install-Patches($name, $dir) {
     foreach ($patch in Get-ChildItem (Join-Path $root "patches\$name") -Filter *.patch) {
-        & git -C $dir apply --reverse --check $patch.FullName 2>$null
-        if ($LASTEXITCODE -ne 0) { Invoke-Git -C $dir apply $patch.FullName }
+        # A patch that is already applied is skipped (reverse-apply
+        # succeeds); otherwise apply it.
+        $alreadyApplied = $false
+        try {
+            & git -C $dir apply --reverse --check $patch.FullName 2>$null
+            if ($LASTEXITCODE -eq 0) { $alreadyApplied = $true }
+        } catch {
+            $alreadyApplied = $false
+        }
+        if (-not $alreadyApplied) { Invoke-Git -C $dir apply $patch.FullName }
     }
 }
 
