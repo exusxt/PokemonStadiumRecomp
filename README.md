@@ -21,7 +21,7 @@ Play Pokémon Stadium natively on Android with German commentary, optional HD te
 4. Select **Choose backup folder** and pick a folder outside the app, such as a subfolder of Documents. This keeps backup copies accessible if you uninstall.
 5. Press **Play**. In the launcher, use the D-pad to move, A to select, B to close and Start to play.
 
-**Updating or switching builds:** The Android launcher checks [this fork’s releases](https://github.com/exusxt/PokemonStadiumRecomp/releases) for newer APKs, including pre-releases. If you have beta11, install beta12 manually once. Install over your existing app if it uses the same signing key. If Android reports a signature conflict, **back up your saves and verify the copies before uninstalling**. Uninstalling removes the app’s private data.
+**Updating or switching builds:** The Android launcher checks [this fork’s releases](https://github.com/exusxt/PokemonStadiumRecomp/releases) for newer APKs, including pre-releases. Install over your existing app if it uses the same signing key. If Android reports a signature conflict, **back up your saves and verify the copies before uninstalling**. Uninstalling removes the app’s private data.
 
 ### Play in German
 
