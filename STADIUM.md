@@ -235,3 +235,7 @@ Found by dumping RDRAM during a Free Battle with Game Pak Pokemon (`tools\rdram_
 In Settings, select **Import HD textures (.htc)** and choose a local pack. Import enables HD textures automatically. Turn the switch off to use the original textures on the next launch. Keep enough free space for the decompressed cache (about 375 MiB for the tested pack). Reimporting keeps the old cache until the new one is ready.
 
 Supported format: gzip-compressed legacy HTC with header 0x40020000, 29-byte records, 32-bit Rice keys and RGBA8 pixels. Other HTC variants and HTS files are unsupported. RT64 indexes the cache at startup and loads matching textures on demand. Check stderr.log for `[htc] indexed` and `[htc] upload`. Existing RT64 checkouts need patch 0011. No texture pack is bundled.
+
+### Recompa release checklist
+
+Keep the GitHub topic `recompa` on the fork. Attach the repository's [recompa.json](recompa.json) to every Android release alongside the signed APK. Keep the filename exactly `recompa.json`. Check the [Recompa schema](https://recompa.app/schema/recompa.json) and update the manifest if the APK naming convention, ROM requirements or import process change. Only the US v1.0 ROM is required. Never upload ROMs.

@@ -1,0 +1,32 @@
+{
+  "$schema": "https://recompa.app/schema/recompa.json",
+  "format": 1,
+  "kind": "port",
+  "name": "Pokémon Stadium Recomp (exusxt)",
+  "game": "Pokémon Stadium",
+  "original_platform": "n64",
+  "type": "recomp",
+  "upstream": "https://github.com/bearfeet0511/PokemonStadiumRecomp",
+  "license": "GPL-3.0-only",
+  "description": "Native Android recompilation with optional German commentary, HD texture support and a battle panel for dual-screen handhelds. Requires Vulkan and your own Pokémon Stadium US v1.0 ROM.",
+  "dual_screen": true,
+  "asset_pattern": "^StadiumRecomp-android-.*-[0-9]+\\.apk$",
+  "assets": [
+    {
+      "id": "rom",
+      "label": "Pokémon Stadium ROM (Nintendo 64)",
+      "accepted": [
+        {
+          "sha1": "ed7bef5a306f88c0a6e96b15e71fee2ef32058f3",
+          "label": "USA v1.0",
+          "format": "z64"
+        }
+      ],
+      "convert_from": ["v64", "n64"],
+      "delivery": {
+        "mode": "in_app_picker"
+      },
+      "instructions_md": "In Stadium Recomp, tap **Choose Pokémon Stadium ROM (US v1.0)** and select the prepared ROM. Revision A (v1.1) is unsupported. For optional German, Spanish or French text, select the corresponding additional ROM under **Language**. The German ROM also enables German commentary."
+    }
+  ]
+}
