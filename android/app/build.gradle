@@ -7,6 +7,12 @@ plugins {
 // driving 1,000 generated C files through Gradle's CMake integration adds nothing.
 def buildAndroid = new File(rootProject.projectDir, "../build-android")
 
+// Include only the catalog manifest, never the repository or its ROM files.
+def recompaAssets = tasks.register('prepareRecompaAssets', Sync) {
+    from(rootProject.file('../recompa.json'))
+    into(layout.buildDirectory.dir('generated/recompa/assets'))
+}
+
 android {
     namespace 'io.github.bearfeet0511.stadiumrecomp'
     compileSdk 34
@@ -66,9 +72,12 @@ android {
 
     sourceSets {
         main {
+            assets.srcDir(layout.buildDirectory.dir('generated/recompa/assets'))
             jniLibs.srcDirs = [new File(buildAndroid, "apk-libs")]
             // SDL's Java half comes from the same checkout as its native half.
             java.srcDirs += new File(buildAndroid, "_deps/sdl2-src/android-project/app/src/main/java")
         }
     }
 }
+
+tasks.named('preBuild') { dependsOn(recompaAssets) }

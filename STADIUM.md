@@ -238,4 +238,6 @@ Supported format: gzip-compressed legacy HTC with header 0x40020000, 29-byte rec
 
 ### Recompa release checklist
 
-Keep the GitHub topic `recompa` on the fork. Attach the repository's [recompa.json](recompa.json) to every Android release alongside the signed APK. Keep the filename exactly `recompa.json`. Check the [Recompa schema](https://recompa.app/schema/recompa.json) and update the manifest if the APK naming convention, ROM requirements or import process change. Only the US v1.0 ROM is required. Never upload ROMs.
+- Keep the GitHub topic `recompa`. Gradle copies the root [recompa.json](recompa.json) into `assets/recompa.json` for Android builds. Verify with `unzip -p <apk> assets/recompa.json | cmp - recompa.json` before publishing.
+- Upload the signed APK as `StadiumRecomp-android-<versionName>-<versionCode>.apk`. For releases built without the embedded manifest, attach the same file separately with `gh release upload <tag> recompa.json`. Keep any separate attachment in sync.
+- Validate changes against the [Recompa schema](https://recompa.app/schema/recompa.json). Only US v1.0 is required. The optional language ROMs are additional inputs. SHA-1 values refer to big-endian z64 dumps from the [No-Intro N64 list](https://github.com/libretro/libretro-database/blob/master/metadat/no-intro/Nintendo%20-%20Nintendo%2064.dat). Never upload ROMs.

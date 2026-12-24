@@ -8,7 +8,7 @@
   "type": "recomp",
   "upstream": "https://github.com/bearfeet0511/PokemonStadiumRecomp",
   "license": "GPL-3.0-only",
-  "description": "Native Android recompilation with optional German commentary, HD texture support and a battle panel for dual-screen handhelds. Requires Vulkan and your own Pokémon Stadium US v1.0 ROM.",
+  "description": "Native Android port with a dual-screen battle panel, optional HD textures and German commentary. Requires Vulkan and your own Pokémon Stadium US v1.0 ROM.",
   "dual_screen": true,
   "asset_pattern": "^StadiumRecomp-android-.*-[0-9]+\\.apk$",
   "assets": [
@@ -22,11 +22,55 @@
           "format": "z64"
         }
       ],
-      "convert_from": ["v64", "n64"],
+      "convert_from": [
+        "v64",
+        "n64"
+      ],
       "delivery": {
         "mode": "in_app_picker"
       },
-      "instructions_md": "In Stadium Recomp, tap **Choose Pokémon Stadium ROM (US v1.0)** and select the prepared ROM. Revision A (v1.1) is unsupported. For optional German, Spanish or French text, select the corresponding additional ROM under **Language**. The German ROM also enables German commentary."
+      "instructions_md": "Tap **Choose Pokémon Stadium ROM (US v1.0)** in the launcher and select the prepared file. US revisions 1 and 2 are unsupported. Press **Play** to start."
+    },
+    {
+      "id": "language",
+      "label": "Optional Pokémon Stadium language ROM (German, Spanish or French)",
+      "optional": true,
+      "accepted": [
+        {
+          "sha1": "6a25903e733f071e7d6ea54529b7fd60b760cda3",
+          "label": "Germany (NPOD)",
+          "format": "z64"
+        },
+        {
+          "sha1": "f39911ad0bedccc3e44d4338507c73bfa97856bf",
+          "label": "Spain (NPOS)",
+          "format": "z64"
+        },
+        {
+          "sha1": "4f7267ccaba4a8a9b0ae2cb89e191bc69b153ddc",
+          "label": "France (NPOF)",
+          "format": "z64"
+        }
+      ],
+      "convert_from": [
+        "v64",
+        "n64"
+      ],
+      "delivery": {
+        "mode": "in_app_picker"
+      },
+      "instructions_md": "Select the US ROM first. Under **Language**, tap **Choose the German, Spanish or French Pokémon Stadium ROM** and select your additional ROM. All three add localized text and Pokémon names. German also adds commentary and trainer nicknames."
+    },
+    {
+      "id": "hd_textures",
+      "label": "Optional HD texture pack (.htc)",
+      "optional": true,
+      "manual": true,
+      "accepted": [],
+      "delivery": {
+        "mode": "in_app_picker"
+      },
+      "instructions_md": "In **Settings → Import HD textures (.htc)**, select a compatible legacy RGBA8 HTC file without unpacking it. Import enables **HD textures** automatically. You can turn them off independently of **Enhanced graphics**."
     }
   ]
 }
