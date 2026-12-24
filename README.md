@@ -2,26 +2,26 @@
 
 Play Pokémon Stadium natively on Android with German commentary, optional HD textures and a second-screen battle panel. This fork builds on [bearfeet0511/PokemonStadiumRecomp](https://github.com/bearfeet0511/PokemonStadiumRecomp). Its first public release was tested on the **AYN Thor**. Single-screen devices can play without the battle panel.
 
-**[Release 0.2.0-beta11](https://github.com/exusxt/PokemonStadiumRecomp/releases/tag/0.2.0-beta11)** · [Full changelog](CHANGELOG.md) · [Android setup](#install-the-android-apk) · [HD texture setup](#install-the-hd-texture-pack)
+**[Release 0.2.0-beta12](https://github.com/exusxt/PokemonStadiumRecomp/releases/tag/0.2.0-beta12)** · [Full changelog](CHANGELOG.md) · [Android setup](#install-the-android-apk) · [HD texture setup](#install-the-hd-texture-pack)
 
 | Download | Size | What you need it for |
 | --- | ---: | --- |
-| [Signed Android APK](https://github.com/exusxt/PokemonStadiumRecomp/releases/download/0.2.0-beta11/StadiumRecomp-android-0.2.0-beta11-12.apk) | 371 MiB | Install the game launcher on ARM64 Android devices. |
-| [HD texture pack](https://github.com/exusxt/PokemonStadiumRecomp/releases/download/0.2.0-beta11/POKEMON_STADIUM_HIRESTEXTURES.htc) | 164 MiB | Optional replacement artwork for menus and other supported textures. |
+| [Signed Android APK](https://github.com/exusxt/PokemonStadiumRecomp/releases/download/0.2.0-beta12/StadiumRecomp-android-0.2.0-beta12-13.apk) | 371 MiB | Install the game launcher on ARM64 Android devices. |
+| [HD texture pack](https://github.com/exusxt/PokemonStadiumRecomp/releases/download/0.2.0-beta12/POKEMON_STADIUM_HIRESTEXTURES.htc) | 164 MiB | Optional replacement artwork for menus and other supported textures. |
 
-**You need your own Pokémon Stadium US v1.0 ROM**, even if you play in German. No game ROM is included. The [release notes](https://github.com/exusxt/PokemonStadiumRecomp/releases/tag/0.2.0-beta11) list SHA-256 checksums for both downloads.
+**You need your own Pokémon Stadium US v1.0 ROM**, even if you play in German. No game ROM is included. The [release notes](https://github.com/exusxt/PokemonStadiumRecomp/releases/tag/0.2.0-beta12) list SHA-256 checksums for both downloads.
 
 ![A widescreen battle on the AYN Thor's top screen, with the battle panel on the bottom screen: the team with HP, and the active Pokémon's moves with PP and C-buttons](docs/screenshots/thor-battle.jpg)
 
 ## Install the Android APK
 
-1. On a device with **Android 9 or newer, ARM64 and Vulkan**, download the [signed APK](https://github.com/exusxt/PokemonStadiumRecomp/releases/download/0.2.0-beta11/StadiumRecomp-android-0.2.0-beta11-12.apk). Choose the APK under **Assets** if you use the release page.
+1. On a device with **Android 9 or newer, ARM64 and Vulkan**, download the [signed APK](https://github.com/exusxt/PokemonStadiumRecomp/releases/download/0.2.0-beta12/StadiumRecomp-android-0.2.0-beta12-13.apk). Choose the APK under **Assets** if you use the release page.
 2. Open the APK from **Downloads**. If prompted, allow that browser or file manager to install apps, then tap **Install**. You can turn the permission off again afterward.
 3. Open **Stadium Recomp** and tap **Choose Pokémon Stadium ROM (US v1.0)**. Select your US v1.0 ROM. Revision A (v1.1) is unsupported.
 4. Select **Choose backup folder** and pick a folder outside the app, such as a subfolder of Documents. This keeps backup copies accessible if you uninstall.
 5. Press **Play**. In the launcher, use the D-pad to move, A to select, B to close and Start to play.
 
-**Updating or switching builds:** The published beta11 APK checks the upstream project. For your first update from beta11, manually install a newer APK from [our releases](https://github.com/exusxt/PokemonStadiumRecomp/releases). Starting with beta12, the Android launcher checks this fork for newer APKs, including pre-releases. Install over your existing app if it uses the same signing key. If Android reports a signature conflict, **back up your saves and verify the copies before uninstalling**. Uninstalling removes the app’s private data.
+**Updating or switching builds:** The Android launcher checks [this fork’s releases](https://github.com/exusxt/PokemonStadiumRecomp/releases) for newer APKs, including pre-releases. If you have beta11, install beta12 manually once. Install over your existing app if it uses the same signing key. If Android reports a signature conflict, **back up your saves and verify the copies before uninstalling**. Uninstalling removes the app’s private data.
 
 ### Play in German
 
@@ -31,7 +31,7 @@ The US v1.0 game code still runs. On Android, the German ROM supplies the game t
 
 ## Install the HD texture pack
 
-1. Download [POKEMON_STADIUM_HIRESTEXTURES.htc](https://github.com/exusxt/PokemonStadiumRecomp/releases/download/0.2.0-beta11/POKEMON_STADIUM_HIRESTEXTURES.htc) to your Android device. **Leave the file compressed.** Allow about **375 MiB of free space** for the imported cache in addition to the download.
+1. Download [POKEMON_STADIUM_HIRESTEXTURES.htc](https://github.com/exusxt/PokemonStadiumRecomp/releases/download/0.2.0-beta12/POKEMON_STADIUM_HIRESTEXTURES.htc) to your Android device. **Leave the file compressed.** Allow about **375 MiB of free space** for the imported cache in addition to the download.
 2. In the launcher, open **Settings → Import HD textures (.htc)** or **Einstellungen → HD-Texturen importieren (.htc)**.
 3. Select the downloaded file and wait for confirmation. The linked pack contains **4,865 textures**. A successful import turns **HD textures** on automatically.
 4. Press **Play** and check the Stadium selection screen or Kids Club. To compare with the original artwork, turn **HD textures** off in the launcher and start the game again. You can re-enable it without importing again.
@@ -42,7 +42,7 @@ The importer supports legacy gzip-compressed HTC packs with 29-byte records, RGB
 
 ## What this fork changes
 
-The [first-release changelog](CHANGELOG.md) covers all changes since [upstream beta5](https://github.com/bearfeet0511/PokemonStadiumRecomp/tree/47698c1afa9924fe42552229ccb464824cae12d4).
+The [changelog](CHANGELOG.md) covers all changes since [upstream beta5](https://github.com/bearfeet0511/PokemonStadiumRecomp/tree/47698c1afa9924fe42552229ccb464824cae12d4).
 
 | Area | Changes in this fork |
 | --- | --- |
@@ -74,7 +74,7 @@ Stadium only accepts a Red/Blue/Yellow save that was made inside a Pokémon Cent
 
 ## Windows
 
-This fork’s beta11 release ships an Android APK only. The Windows builds below come from upstream and may differ from this fork. To use this fork’s desktop changes, [build from source](#building-from-source).
+This fork’s beta12 release ships an Android APK only. The Windows builds below come from upstream and may differ from this fork. To use this fork’s desktop changes, [build from source](#building-from-source).
 
 1. Download `PokemonStadiumRecomp-…-win64.zip` from [Releases](https://github.com/bearfeet0511/PokemonStadiumRecomp/releases) and unzip it anywhere.
 2. Run `PokemonStadiumRecomp.exe`. The launcher asks for your Pokémon Stadium ROM the first time (`.z64`, `.n64` or `.v64`).
