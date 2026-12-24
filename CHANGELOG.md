@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.0-beta12 — Android (version code 13)
+
+- The Android launcher now checks [this fork’s releases](https://github.com/exusxt/PokemonStadiumRecomp/releases) for updates, including pre-releases. It offers the APK with the highest version code above the installed version.
+- **Upgrading from beta11:** Install beta12 manually once. The published beta11 APK still checks the upstream repository. After upgrading, the launcher can find future updates from this fork.
+
 ## 0.2.0-beta11 — First public release of this fork
 
 This release brings German game text and commentary, optional HD textures, and dual-screen fixes to Android. The signed ARM64 APK uses version code 12 and was tested on the AYN Thor.

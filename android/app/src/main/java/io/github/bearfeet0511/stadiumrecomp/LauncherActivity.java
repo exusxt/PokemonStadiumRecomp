@@ -65,7 +65,7 @@ public class LauncherActivity extends Activity {
 
     // GitHub releases of this fork; Android builds are attached as
     // StadiumRecomp-android-<versionName>-<versionCode>.apk.
-    private static final String RELEASES_URL = "https://api.github.com/repos/bearfeet0511/PokemonStadiumRecomp/releases?per_page=20";
+    private static final String RELEASES_URL = "https://api.github.com/repos/exusxt/PokemonStadiumRecomp/releases?per_page=20";
     private static final java.util.regex.Pattern APK_NAME = java.util.regex.Pattern.compile("^StadiumRecomp-android-.*-(\\d+)\\.apk$");
     private static final String ACTION_INSTALL_STATUS = "io.github.bearfeet0511.stadiumrecomp.INSTALL_STATUS";
 
