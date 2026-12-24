@@ -59,6 +59,8 @@ public class LauncherActivity extends Activity {
     private static final int PICK_SAVE = 20;   // + player index
     private static final int EXPORT_SAVE = 30; // + player index
     private static final int PICK_BACKUP_DIR = 40;
+    private static final int PICK_HTC = 51;
+    private Switch hdTextures;
     private static final int PICK_LANG_ROM = 50;
 
     // GitHub releases of this fork; Android builds are attached as
@@ -85,6 +87,11 @@ public class LauncherActivity extends Activity {
         super.onCreate(savedInstanceState);
         dir = getExternalFilesDir(null);
         readConfig();
+        // Keep users of the experimental 6× profiles on the remaining enhanced preset.
+        String profile = cfg.get("graphics_profile");
+        if ("ultra".equals(profile) || "extreme".equals(profile)) {
+            cfg.put("graphics_profile", "enhanced");
+        }
         Lang.set(cfg.get("language"));
         setContentView(buildUi());
         refresh();
@@ -164,6 +171,19 @@ public class LauncherActivity extends Activity {
                 v -> pick(PICK_LANG_ROM)));
 
         column.addView(header(tr("Settings", "Ajustes", "Einstellungen")));
+        column.addView(toggle(tr("Enhanced graphics", "Gráficos mejorados", "Grafik verbessern (Enhanced)"),
+                tr("4× resolution and 2× MSAA. Off by default (3× without MSAA).",
+                        "Resolución 4× y MSAA 2×. Desactivado por defecto (3× sin MSAA).", "4× Auflösung und 2× MSAA. Ausgeschaltet bleibt die Originaleinstellung mit 3× ohne MSAA."),
+                "enhanced".equals(cfg.get("graphics_profile")),
+                (b, on) -> cfg.put("graphics_profile", on ? "enhanced" : "original")));
+        column.addView(button(tr("Import HD textures (.htc)", "Importar texturas HD (.htc)", "HD-Texturen importieren (.htc)"),
+                v -> pick(PICK_HTC)));
+        hdTextures = toggle(tr("HD textures", "Texturas HD", "HD-Texturen"),
+                tr("Optional, independent of Enhanced graphics", "Opcional, independiente de los gráficos mejorados",
+                        "Optional, unabhängig vom Grafikprofil"),
+                new File(dir, HtcImport.FILE).isFile() && "on".equals(cfg.get("hd_textures")),
+                (b, on) -> cfg.put("hd_textures", on ? "on" : "off"));
+        column.addView(hdTextures);
         column.addView(toggle(tr("Widescreen battles (experimental)", "Combates en panorámico (experimental)", "Breitbildkämpfe (experimentell)"),
                 tr("Menus stay 4:3; a few battle effects may not fill the screen yet", "Los menús siguen en 4:3; algunos efectos aún no ocupan toda la pantalla", "Menüs bleiben im Format 4:3. Manche Kampfeffekte füllen das Bild noch nicht aus."),
                 "widescreen".equals(cfg.get("aspect_ratio")),
@@ -349,6 +369,7 @@ public class LauncherActivity extends Activity {
     }
 
     private void refresh() {
+        hdTextures.setEnabled(!busy && new File(dir, HtcImport.FILE).isFile());
         File rom = romFile();
         romStatus.setText(rom != null ? tr("ROM: ready", "ROM: lista", "ROM bereit") : tr("ROM: not chosen yet", "ROM: sin elegir", "Noch keine ROM ausgewählt"));
         for (int p = 0; p < 2; p++) {
@@ -487,6 +508,14 @@ public class LauncherActivity extends Activity {
         new Thread(() -> {
             try {
                 if (request == PICK_ROM) importRom(uri);
+                else if (request == PICK_HTC) {
+                    try (InputStream input = getContentResolver().openInputStream(uri)) {
+                        if (input == null) throw new IOException("HTC");
+                        int count = HtcImport.install(input, dir);
+                        ui.post(() -> hdTextures.setChecked(true));
+                        say(count + tr(" HD textures imported", " texturas HD importadas", " HD-Texturen importiert"));
+                    }
+                }
                 else if (request == PICK_LANG_ROM) importLangRom(uri);
                 else if (request >= PICK_SAVE) importSave(request - PICK_SAVE, uri);
                 else if (request >= PICK_CART) importCart(request - PICK_CART, uri);

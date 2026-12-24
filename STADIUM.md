@@ -149,7 +149,7 @@ The user allowed reading the 3DS port's bundled ES/FR ROMs **for analysis only**
 ## Battle memory (for the second-screen panel, found 2026-11-16)
 Found by dumping RDRAM during a Free Battle with Game Pak Pokemon (`tools\rdram_dump.py`, via the debug server's `rdram_peek`) and diffing turns. US v1.0 addresses:
 - `D_800AE540` (passed to the battle engine, fragment62) holds both sides. Player block header at `0x800AE540` (trainer name), then 6 records at `0x800AE561`, stride `0x54`. Opponent block `0x21C` later: header at `0x800AE75C` (name "COM"), records at `0x800AE77D`. Records are in the cart/roster order, not pick order.
-- Record layout (Gen 1 party struct with shifts): `+0` species (internal index; 0 for some rentals), `+1` HP (u16 BE), `+3` level (box), `+4` status (Gen 1 bits: sleep 0-2, PSN 3, BRN 4, FRZ 5, PAR 6), `+5/+6` types, `+8..+0B` move IDs, `+0x1F..+0x22` PP (top 2 bits are PP Ups), `+0x23` level, `+0x24` fainted flag (0/1), `+0x25` max HP (u16 BE), `+0x2F` nickname/species name (ASCII). HP and the fainted flag update when a Pokemon faints; check whether they update every hit.
+- Record layout (Gen 1 party struct with shifts): `-1` Pokédex number, `+0` species (internal index; 0 for some rentals), `+1` HP (u16 BE), `+3` level (box), `+4` status (Gen 1 bits: sleep 0-2, PSN 3, BRN 4, FRZ 5, PAR 6), `+5/+6` types, `+8..+0B` move IDs, `+0x1F..+0x22` PP (top 2 bits are PP Ups), `+0x23` level, `+0x24` fainted flag (0/1), `+0x25` max HP (u16 BE), `+0x2F` nickname/species name (ASCII). The panel reads HP here to follow the HUD animation. The battle copy already contains the final result before the move plays.
 - Active Pokemon: pointer at `0x800FCB18` -> battle copy (heap). `+0x0B` Pokedex number, `+0x0C` current HP (u16 BE, live), `+0x1C/+0x1D` types, `+0x1F..+0x22` moves, `+0x26` level, `+0x28` max HP, `+0x32..+0x35` PP. Match it to a record by moves + level. A second copy at `ptr + 0x340` is likely the opponent's (unverified).
 - Move names: NUL-separated ASCII list in move-ID order in the ROM (US v1.0 at `0x795A98`, starting "POUND"). Read them from the user's ROM at runtime; don't copy game text into the repo.
 - Picks: the records are in pick order, and `0x800AE546` holds how many are in the battle (3 or 6).
@@ -229,3 +229,9 @@ Found by dumping RDRAM during a Free Battle with Game Pak Pokemon (`tools\rdram_
 ## Testing workflow
 - Claude builds and fixes on PC; the user installs APKs on the Thor and reports results/logs.
 - Back up every save before testing write-back.
+
+### Android HD textures
+
+In Settings, select **Import HD textures (.htc)** and choose a local pack. Import enables HD textures automatically. Turn the switch off to use the original textures on the next launch. Keep enough free space for the decompressed cache (about 375 MiB for the tested pack). Reimporting keeps the old cache until the new one is ready.
+
+Supported format: gzip-compressed legacy HTC with header 0x40020000, 29-byte records, 32-bit Rice keys and RGBA8 pixels. Other HTC variants and HTS files are unsupported. RT64 indexes the cache at startup and loads matching textures on demand. Check stderr.log for `[htc] indexed` and `[htc] upload`. Existing RT64 checkouts need patch 0011. No texture pack is bundled.
