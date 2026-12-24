@@ -1,12 +1,11 @@
 # Änderungsprotokoll
 
-## Änderungen seit beta10
+## 0.2.0-beta11 (versionCode 12)
 
-- Optionales Enhanced-Profil mit 4× Auflösung und 2× MSAA.
-- Das Kampfpanel folgt der KP-Animation auf dem Hauptbildschirm.
-- Transparente Bereiche der Tasten und Pokébälle bleiben nach dem ersten Kampf transparent.
-
-- Android kann das getestete HTC-Paket über die Einstellungen importieren. HD-Texturen lassen sich unabhängig vom Grafikprofil abschalten.
+- Das optionale Grafikprofil „Enhanced“ bietet 4× Auflösung und 2× MSAA. Standard bleibt 3× Auflösung ohne MSAA.
+- Im Android-Launcher lassen sich kompatible HTC-Pakete importieren und HD-Texturen unabhängig vom Grafikprofil ein- und ausschalten.
+- Das Kampfpanel folgt der KP-Animation auf dem Hauptbildschirm und verrät den Schaden nicht mehr vor dem Treffer.
+- Nach dem ersten Kampf erscheinen in der Teamauswahl keine farbigen oder weißen Rechtecke mehr hinter den N64-Tasten und Pokébällen.
 
 ## 0.2.0-beta10 (versionCode 11, lokal)
 
