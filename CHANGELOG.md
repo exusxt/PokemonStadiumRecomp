@@ -1,15 +1,14 @@
 # Changelog
 
-## 0.2.0-beta12 — Android (version code 13)
+## [0.2.0-beta12](https://github.com/exusxt/PokemonStadiumRecomp/releases/tag/0.2.0-beta12) — First public release of this fork
 
-- The Android launcher now checks [this fork’s releases](https://github.com/exusxt/PokemonStadiumRecomp/releases) for updates, including pre-releases. It offers the APK with the highest version code above the installed version.
-- **Upgrading from beta11:** Install beta12 manually once. The published beta11 APK still checks the upstream repository. After upgrading, the launcher can find future updates from this fork.
+This Android release includes a signed ARM64 APK (version code 13) and an optional HD texture pack with 4,865 textures. The gameplay and display changes were tested on the AYN Thor.
 
-## 0.2.0-beta11 — First public release of this fork
+This entry covers [all changes](https://github.com/exusxt/PokemonStadiumRecomp/compare/47698c1afa9924fe42552229ccb464824cae12d4...fab214402ba5a6c0836141f48cbb8efd6aff38ae) since [upstream 0.2.0-beta5](https://github.com/bearfeet0511/PokemonStadiumRecomp/tree/47698c1afa9924fe42552229ccb464824cae12d4).
 
-This release brings German game text and commentary, optional HD textures, and dual-screen fixes to Android. The signed ARM64 APK uses version code 12 and was tested on the AYN Thor.
+### Android updates
 
-The changes below cover the full [comparison with the original project](https://github.com/exusxt/PokemonStadiumRecomp/compare/47698c1afa9924fe42552229ccb464824cae12d4...987f110ab3a985417fbcc49950fc7c68d44484ad), from upstream [0.2.0-beta5](https://github.com/bearfeet0511/PokemonStadiumRecomp/tree/47698c1afa9924fe42552229ccb464824cae12d4) through this fork’s first public build. Beta6 through beta10 were local builds.
+The launcher checks [this fork’s releases](https://github.com/exusxt/PokemonStadiumRecomp/releases) for updates, including pre-releases. It offers the APK with the highest version code above the installed version. If you have an earlier build, install beta12 manually once to switch update sources.
 
 ### German language support
 
@@ -23,7 +22,7 @@ The changes below cover the full [comparison with the original project](https://
 ### Android graphics and texture packs
 
 - **Enhanced graphics** raises the internal resolution from 3× to 4× and enables 2× MSAA. The default remains 3× with MSAA off.
-- **HD textures** can be imported from the launcher and switched on or off independently of Enhanced graphics. RT64 loads matching textures on demand and keeps the originals for unmatched textures. A failed import leaves the previously installed pack intact.
+- **HD textures** can be imported from compatible legacy GLideN64 `.htc` files in the launcher and switched on or off independently of Enhanced graphics. RT64 loads matching textures on demand and keeps the originals for unmatched textures. A failed import leaves the previously installed pack intact.
 
 ### Display fixes
 
