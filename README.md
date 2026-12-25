@@ -1,15 +1,14 @@
 # Pokémon Stadium Recomp for Android
 
-Play Pokémon Stadium natively on Android with German commentary, optional HD textures and a second-screen battle panel. This fork builds on [bearfeet0511/PokemonStadiumRecomp](https://github.com/bearfeet0511/PokemonStadiumRecomp). Its first public release was tested on the **AYN Thor**. Single-screen devices can play without the battle panel.
+Play Pokémon Stadium natively on Android with German commentary, support for user-provided HD textures and a second-screen battle panel. This fork builds on [bearfeet0511/PokemonStadiumRecomp](https://github.com/bearfeet0511/PokemonStadiumRecomp). Its first public release was tested on the **AYN Thor**. Single-screen devices can play without the battle panel.
 
-**[Release 0.2.0-beta12](https://github.com/exusxt/PokemonStadiumRecomp/releases/tag/0.2.0-beta12)** · [Full changelog](CHANGELOG.md) · [Android setup](#install-the-android-apk) · [HD texture setup](#install-the-hd-texture-pack)
+**[Release 0.2.0-beta12](https://github.com/exusxt/PokemonStadiumRecomp/releases/tag/0.2.0-beta12)** · [Full changelog](CHANGELOG.md) · [Android setup](#install-the-android-apk)
 
 | Download | Size | What you need it for |
 | --- | ---: | --- |
 | [Signed Android APK](https://github.com/exusxt/PokemonStadiumRecomp/releases/download/0.2.0-beta12/StadiumRecomp-android-0.2.0-beta12-13.apk) | 371 MiB | Install the game launcher on ARM64 Android devices. |
-| [HD texture pack](https://github.com/exusxt/PokemonStadiumRecomp/releases/download/0.2.0-beta12/POKEMON_STADIUM_HIRESTEXTURES.htc) | 164 MiB | Optional replacement artwork for menus and other supported textures. |
 
-**You need your own Pokémon Stadium US v1.0 ROM**, even if you play in German. No game ROM is included. The [release notes](https://github.com/exusxt/PokemonStadiumRecomp/releases/tag/0.2.0-beta12) list SHA-256 checksums for both downloads.
+**You need your own Pokémon Stadium US v1.0 ROM**, even if you play in German. No game ROM is included. The [release notes](https://github.com/exusxt/PokemonStadiumRecomp/releases/tag/0.2.0-beta12) list the SHA-256 checksum for the APK.
 
 ![A widescreen battle on the AYN Thor's top screen, with the battle panel on the bottom screen: the team with HP, and the active Pokémon's moves with PP and C-buttons](docs/screenshots/thor-battle.jpg)
 
@@ -28,17 +27,6 @@ Play Pokémon Stadium natively on Android with German commentary, optional HD te
 After selecting the US ROM, open **Language** and tap **Choose the German, Spanish or French Pokémon Stadium ROM**. Select your German copy. The launcher checks its region and checksum, remembers the file and switches to **Deutsch**. Press **Spielen** to start. You can use the same flow for Spanish or French game text.
 
 The US v1.0 game code still runs. On Android, the German ROM supplies the game text, Pokémon and move names, built-in trainer nicknames and commentary. Words embedded in artwork may remain in English.
-
-## Install the HD texture pack
-
-1. Download [POKEMON_STADIUM_HIRESTEXTURES.htc](https://github.com/exusxt/PokemonStadiumRecomp/releases/download/0.2.0-beta12/POKEMON_STADIUM_HIRESTEXTURES.htc) to your Android device. **Leave the file compressed.** Allow about **375 MiB of free space** for the imported cache in addition to the download.
-2. In the launcher, open **Settings → Import HD textures (.htc)** or **Einstellungen → HD-Texturen importieren (.htc)**.
-3. Select the downloaded file and wait for confirmation. The linked pack contains **4,865 textures**. A successful import turns **HD textures** on automatically.
-4. Press **Play** and check the Stadium selection screen or Kids Club. To compare with the original artwork, turn **HD textures** off in the launcher and start the game again. You can re-enable it without importing again.
-
-The **HD textures** switch replaces matching artwork. **Enhanced graphics** changes rendering resolution and edge smoothing. You can use either option on its own. If a texture has no match, the game uses the original.
-
-The importer supports legacy gzip-compressed HTC packs with 29-byte records, RGBA8 pixels and 32-bit Rice keys. Other HTC variants and HTS files are unsupported. If an import fails, the previously installed pack remains available.
 
 ## What this fork changes
 

@@ -2,7 +2,7 @@
 
 ## [0.2.0-beta12](https://github.com/exusxt/PokemonStadiumRecomp/releases/tag/0.2.0-beta12) — First public release of this fork
 
-This Android release includes a signed ARM64 APK (version code 13) and an optional HD texture pack with 4,865 textures. The gameplay and display changes were tested on the AYN Thor.
+This Android release includes a signed ARM64 APK (version code 13). The gameplay and display changes were tested on the AYN Thor.
 
 This entry covers [all changes](https://github.com/exusxt/PokemonStadiumRecomp/compare/47698c1afa9924fe42552229ccb464824cae12d4...fab214402ba5a6c0836141f48cbb8efd6aff38ae) since [upstream 0.2.0-beta5](https://github.com/bearfeet0511/PokemonStadiumRecomp/tree/47698c1afa9924fe42552229ccb464824cae12d4).
 
@@ -19,7 +19,7 @@ The launcher checks [this fork’s releases](https://github.com/exusxt/PokemonSt
 - **Opponent nicknames.** Built-in trainer teams use their original German Pokémon nicknames in both rounds and for the built-in quick battle teams. Player teams and rental pools remain unchanged.
 - **Announcer and audio.** Android loads six German audio banks, including 657 announcer clips, from the German ROM. The US audio microcode remains unchanged. Trainer names and audio are validated separately, so a failed check falls back to US data only for the affected component.
 
-### Android graphics and texture packs
+### Android graphics
 
 - **Enhanced graphics** raises the internal resolution from 3× to 4× and enables 2× MSAA. The default remains 3× with MSAA off.
 - **HD textures** can be imported from compatible legacy GLideN64 `.htc` files in the launcher and switched on or off independently of Enhanced graphics. RT64 loads matching textures on demand and keeps the originals for unmatched textures. A failed import leaves the previously installed pack intact.
