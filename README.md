@@ -45,6 +45,8 @@ The Android launcher supports optional HD texture packs. **We do not distribute 
 
 You can toggle **HD textures** independently of **Enhanced graphics**. The importer supports gzip-compressed RGBA8 HTC files with 32-bit Rice keys. HTS files are unsupported.
 
+Starting with Android version 0.2.0-beta13, open **Settings → Graphics profile** to choose **Vanilla** (1× native resolution, no MSAA), **Vanilla Enhanced** (1×, 2× MSAA), **Standard** (default, 3×, no MSAA) or **Enhanced** (4×, 2× MSAA). HD textures, widescreen battles and 60 fps remain independent.
+
 ### Build your own HD texture pack on Windows
 
 The optional [Stadium4x Builder](https://github.com/exusxt/PokemonStadiumRecomp/releases/download/0.2.0-beta12/Stadium4x-Builder-Windows.zip) for Windows 11 x64 includes Python and both upscaling models. You supply the ROMs. No game textures or finished packs are included.

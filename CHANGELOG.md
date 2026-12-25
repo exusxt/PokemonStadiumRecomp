@@ -1,7 +1,13 @@
 # Changelog
 
-## Unreleased
+## 0.2.0-beta13
 
+Android version code 14. All four graphics profiles were tested on the AYN Thor with HD textures both enabled and disabled.
+
+- Fixed a first-launch exit after toggling HD textures. The launcher saves settings before starting the game, skips redundant writes and prevents duplicate launches.
+- Android keeps the previous game log (`stderr.previous.log`) and records startup settings in `launch.log`, including recent process exit reasons on Android 11 and later.
+
+- Added two Android profiles at 1× native resolution, Vanilla (no MSAA) and Vanilla Enhanced (2× MSAA). Standard remains the default and existing Enhanced selections are preserved.
 - Android loads localized menu, battle and minigame artwork directly from the selected German ROM. HD textures remain optional. Existing Stadium4x packs can still match localized artwork through their US texture keys.
 
 ## [0.2.0-beta12](https://github.com/exusxt/PokemonStadiumRecomp/releases/tag/0.2.0-beta12) — First public release of this fork

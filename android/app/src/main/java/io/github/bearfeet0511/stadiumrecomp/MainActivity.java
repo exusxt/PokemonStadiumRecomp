@@ -61,11 +61,39 @@ public class MainActivity extends SDLActivity {
         return new String[] { "SDL2", "PokemonStadiumRecomp" };
     }
 
+    // Native startup truncates stderr.log. Preserve one attempt for comparison
+    // when the game closes on the first launch but works on the second.
+    private void recordLaunch(java.io.File dir) {
+        java.io.File log = new java.io.File(dir, "stderr.log");
+        if (log.isFile() && !log.renameTo(new java.io.File(dir, "stderr.previous.log"))) {
+            Log.w(TAG, "Could not rotate stderr.log");
+        }
+        java.util.Map<String, String> cfg = readConfig(dir);
+        try (java.io.PrintWriter out = new java.io.PrintWriter(new java.io.File(dir, "launch.log"))) {
+            out.println("time=" + System.currentTimeMillis() + " pid=" + android.os.Process.myPid());
+            for (String key : new String[]{"hd_textures", "graphics_profile", "language",
+                    "aspect_ratio", "framerate", "bottom_screen"}) {
+                out.println(key + "=" + cfg.getOrDefault(key, "default"));
+            }
+            if (android.os.Build.VERSION.SDK_INT >= 30) {
+                android.app.ActivityManager am = getSystemService(android.app.ActivityManager.class);
+                for (android.app.ApplicationExitInfo exit : am.getHistoricalProcessExitReasons(null, 0, 3)) {
+                    out.println("exit time=" + exit.getTimestamp() + " pid=" + exit.getPid()
+                            + " reason=" + exit.getReason() + " status=" + exit.getStatus()
+                            + " pssKB=" + exit.getPss());
+                }
+            }
+        } catch (java.io.IOException | RuntimeException e) {
+            Log.w(TAG, "Could not record launch diagnostics", e);
+        }
+    }
+
     @Override
     protected void onCreate(android.os.Bundle savedInstanceState) {
+        java.io.File dir = getExternalFilesDir(null);
+        if (dir != null && savedInstanceState == null) recordLaunch(dir);
         super.onCreate(savedInstanceState);
         if (mSurface != null) mSurface.getHolder().addCallback(gameSurface);
-        java.io.File dir = getExternalFilesDir(null);
         if (dir != null) Lang.load(dir);
         if (dir != null) saveSync = new SaveSync.Watcher(this, dir, readConfig(dir));
         // Ask Android for steady performance: between demanding moments the GPU

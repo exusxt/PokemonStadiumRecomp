@@ -68,15 +68,18 @@ PortAssignment port_assignment(int port) {
 bool startup_fullscreen() { return true; }
 std::string startup_graphics_api() { return "vulkan"; }
 
-static bool enhanced_graphics() {
-    return cfg_value("graphics_profile") == "enhanced";
-}
-
 bool startup_german_rom() { return cfg_value("language") == "de"; }
 bool startup_hd_textures() { return cfg_value("hd_textures") == "on"; }
-int startup_resolution_multiplier() { return enhanced_graphics() ? 4 : 3; }
+int startup_resolution_multiplier() {
+    const auto profile = cfg_value("graphics_profile");
+    if (profile == "vanilla" || profile == "vanilla_enhanced") return 1;
+    return profile == "enhanced" ? 4 : 3;
+}
 int startup_ds_option() { return 1; }
-int startup_msaa() { return enhanced_graphics() ? 2 : 0; }
+int startup_msaa() {
+    const auto profile = cfg_value("graphics_profile");
+    return (profile == "enhanced" || profile == "vanilla_enhanced") ? 2 : 0;
+}
 // Off by default, as on PC: launcher.cfg aspect_ratio=widescreen turns it on.
 bool startup_widescreen() { return cfg_value("aspect_ratio") == "widescreen"; }
 // Experimental, off by default: launcher.cfg framerate=60 adds in-between frames.

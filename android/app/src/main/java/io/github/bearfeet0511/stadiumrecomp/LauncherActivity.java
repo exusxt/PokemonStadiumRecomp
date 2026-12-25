@@ -171,15 +171,11 @@ public class LauncherActivity extends Activity {
                 v -> pick(PICK_LANG_ROM)));
 
         column.addView(header(tr("Settings", "Ajustes", "Einstellungen")));
-        column.addView(toggle(tr("Enhanced graphics", "Gráficos mejorados", "Grafik verbessern (Enhanced)"),
-                tr("4× resolution and 2× MSAA. Off by default (3× without MSAA).",
-                        "Resolución 4× y MSAA 2×. Desactivado por defecto (3× sin MSAA).", "4× Auflösung und 2× MSAA. Ausgeschaltet bleibt die Originaleinstellung mit 3× ohne MSAA."),
-                "enhanced".equals(cfg.get("graphics_profile")),
-                (b, on) -> cfg.put("graphics_profile", on ? "enhanced" : "original")));
+        column.addView(graphicsProfileButton());
         column.addView(button(tr("Import HD textures (.htc)", "Importar texturas HD (.htc)", "HD-Texturen importieren (.htc)"),
                 v -> pick(PICK_HTC)));
         hdTextures = toggle(tr("HD textures", "Texturas HD", "HD-Texturen"),
-                tr("Optional, independent of Enhanced graphics", "Opcional, independiente de los gráficos mejorados",
+                tr("Optional, independent of the graphics profile", "Opcional, independiente del perfil gráfico",
                         "Optional, unabhängig vom Grafikprofil"),
                 new File(dir, HtcImport.FILE).isFile() && "on".equals(cfg.get("hd_textures")),
                 (b, on) -> cfg.put("hd_textures", on ? "on" : "off"));
@@ -232,6 +228,31 @@ public class LauncherActivity extends Activity {
         if ("de".equals(code)) return "Deutsch";
         if ("fr".equals(code)) return "Français";
         return "English";
+    }
+
+    private Button graphicsProfileButton() {
+        String title = tr("Graphics profile", "Perfil gráfico", "Grafikprofil");
+        String[] keys = {"vanilla", "vanilla_enhanced", "original", "enhanced"};
+        String noMsaa = tr("no MSAA", "sin MSAA", "ohne MSAA");
+        String[] labels = {"Vanilla (1×, " + noMsaa + ")",
+                "Vanilla Enhanced (1×, 2× MSAA)",
+                tr("Standard", "Estándar", "Standard") + " (3×, " + noMsaa + ")",
+                "Enhanced (4×, 2× MSAA)"};
+        java.util.List<String> profiles = java.util.Arrays.asList(keys);
+        int standard = profiles.indexOf("original");
+        int selected = profiles.indexOf(cfg.get("graphics_profile"));
+        return button(title + ": " + labels[selected < 0 ? standard : selected], v -> {
+            int checked = profiles.indexOf(cfg.get("graphics_profile"));
+            new android.app.AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog)
+                    .setTitle(title)
+                    .setSingleChoiceItems(labels, checked < 0 ? standard : checked, (dialog, index) -> {
+                        cfg.put("graphics_profile", keys[index]);
+                        writeConfig();
+                        ((Button) v).setText(title + ": " + labels[index]);
+                        dialog.dismiss();
+                    })
+                    .show();
+        });
     }
 
     /** English -> Español -> Français -> Deutsch; rebuilds the screen in the new language. */
@@ -421,22 +442,32 @@ public class LauncherActivity extends Activity {
         }
     }
 
-    private void writeConfig() {
-        try (PrintWriter w = new PrintWriter(new FileOutputStream(new File(dir, "launcher.cfg")))) {
-            w.println("# Written by the Stadium Recomp launcher. Paths are relative to this folder.");
+    private Map<String, String> savedConfig;
+
+    private boolean writeConfig() {
+        File target = new File(dir, "launcher.cfg");
+        if (cfg.equals(savedConfig) && target.isFile()) return true;
+        File temp = new File(dir, "launcher.cfg.tmp");
+        try {
+            StringBuilder text = new StringBuilder("# Written by the Stadium Recomp launcher. Paths are relative to this folder.\n");
             for (Map.Entry<String, String> e : cfg.entrySet()) {
-                w.println(e.getKey() + "=" + e.getValue());
+                text.append(e.getKey()).append('=').append(e.getValue()).append('\n');
             }
+            java.nio.file.Files.write(temp.toPath(), text.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            if (!temp.renameTo(target)) throw new IOException("launcher.cfg");
+            savedConfig = new LinkedHashMap<>(cfg);
+            return true;
         } catch (IOException e) {
+            temp.delete();
             say(tr("Couldn't save settings: ", "No se pudieron guardar los ajustes: ", "Einstellungen konnten nicht gespeichert werden: ") + e.getMessage());
+            return false;
         }
     }
 
     private void play() {
-        if (busy || romFile() == null) return;
+        if (busy || romFile() == null || !writeConfig()) return;
         busy = true;
         refresh();
-        writeConfig();
         progress(tr("Syncing your saves…", "Sincronizando tus partidas…", "Spielstände werden synchronisiert…"), -1);
         new Thread(() -> {
             // Pull in changes made to the players' own save files since last time
@@ -445,7 +476,7 @@ public class LauncherActivity extends Activity {
             backupSaves();
             progressDone();
             ui.post(() -> {
-                busy = false;
+                if (isFinishing() || isDestroyed()) return;
                 if (!warnings.isEmpty()) {
                     new android.app.AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog)
                             .setMessage(android.text.TextUtils.join("\n\n", warnings))
@@ -460,6 +491,8 @@ public class LauncherActivity extends Activity {
     }
 
     private void startGame() {
+        // Keep busy set until finish so a second Play event cannot relaunch SDL.
+        if (isFinishing() || isDestroyed()) return;
         startActivity(new Intent(this, MainActivity.class));
         finish();
     }
