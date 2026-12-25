@@ -20,6 +20,7 @@
 
 #include "app_paths.h"
 #include "language.h"
+#include "yay0.h"
 
 extern "C" uint8_t* recomp_runtime_get_rdram(void);
 
@@ -76,46 +77,6 @@ std::vector<char> read_rom(std::ifstream& file, uint32_t offset, uint32_t size) 
 
 } // namespace
 
-// Yay0 decompression (the format inside Stadium's PERS-SZP assets).
-std::vector<uint8_t> yay0(const std::vector<char>& y) {
-    if (y.size() < 16 || std::string(y.data(), 4) != "Yay0") return {};
-    const uint32_t size = be32(y, 4);
-    uint32_t links = be32(y, 8), chunks = be32(y, 12), masks = 16;
-    std::vector<uint8_t> d;
-    d.reserve(size);
-    uint32_t mask = 0;
-    int bits = 0;
-    while (d.size() < size) {
-        if (bits == 0) {
-            if (masks + 4 > y.size()) return {};
-            mask = be32(y, masks);
-            masks += 4;
-            bits = 32;
-        }
-        if (mask & 0x80000000u) {
-            if (chunks >= y.size()) return {};
-            d.push_back(uint8_t(y[chunks++]));
-        } else {
-            if (links + 2 > y.size()) return {};
-            const uint32_t link = (uint32_t(uint8_t(y[links])) << 8) | uint8_t(y[links + 1]);
-            links += 2;
-            const uint32_t dist = (link & 0xFFF) + 1;
-            uint32_t count = link >> 12;
-            if (count == 0) {
-                if (chunks >= y.size()) return {};
-                count = uint8_t(y[chunks++]) + 18;
-            } else {
-                count += 2;
-            }
-            if (dist > d.size()) return {};
-            for (uint32_t i = 0; i < count && d.size() < size; ++i) d.push_back(d[d.size() - dist]);
-        }
-        mask <<= 1;
-        --bits;
-    }
-    return d;
-}
-
 // The Stadium logo for the idle bottom screen, read from the player's ROM like
 // the move names. The minigame demos draw it from the kids_club_game_ui asset
 // (US v1.0 ROM 0x675FA0-0x696350, pret's rom.yaml; loaded at segment 3 by
@@ -129,7 +90,7 @@ std::vector<uint8_t> logo_rgba() {
     if (blob.size() < 0x20 || std::string(blob.data(), 8) != "PERS-SZP") return {};
     const uint32_t header = be32(blob, 8);
     if (header >= blob.size()) return {};
-    const auto data = yay0(std::vector<char>(blob.begin() + header, blob.end()));
+    const auto data = yay0({reinterpret_cast<const uint8_t*>(blob.data()) + header, blob.size() - header});
     constexpr uint32_t kBytes = kLogoWidth * kLogoHeight * 4;
     if (data.size() < kLogo + kBytes) return {};
     return std::vector<uint8_t>(data.begin() + kLogo, data.begin() + kLogo + kBytes);

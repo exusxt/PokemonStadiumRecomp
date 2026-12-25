@@ -39,6 +39,7 @@
 #include <SDL.h>
 #include "app_paths.h"
 #include "render/rt64_texture_cache.h"
+#include "german_htc_keys.h"
 #include <SDL_syswm.h>
 #endif
 
@@ -410,9 +411,17 @@ pokestadium::renderer::RT64Context::RT64Context(uint8_t* rdram,
     }
 
 #ifdef __ANDROID__
-    if (pkmnstadium::recompui::startup_hd_textures() &&
-        !app->textureCache->htc.open(pkmnstadium::exe_dir() / "stadium.htc.raw")) {
-        std::fprintf(stderr, "[htc] invalid or missing cache, using original textures\n");
+    if (pkmnstadium::recompui::startup_hd_textures()) {
+        auto& pack = app->textureCache->htc;
+        if (!pack.open(pkmnstadium::exe_dir() / "stadium.htc.raw")) {
+            std::fprintf(stderr, "[htc] invalid or missing cache, using original textures\n");
+        } else if (pkmnstadium::recompui::startup_german_rom()) {
+            // Alias existing cache records only. Native German keys win.
+            for (auto [german, us] : pkmnstadium::language::german_htc_keys) {
+                const auto it = pack.entries.find(us);
+                if (it != pack.entries.end()) pack.entries.try_emplace(german, it->second);
+            }
+        }
     }
 #endif
     app->setFullScreen(cur_config.wm_option == ultramodern::renderer::WindowMode::Fullscreen);

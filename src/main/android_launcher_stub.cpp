@@ -72,6 +72,7 @@ static bool enhanced_graphics() {
     return cfg_value("graphics_profile") == "enhanced";
 }
 
+bool startup_german_rom() { return cfg_value("language") == "de"; }
 bool startup_hd_textures() { return cfg_value("hd_textures") == "on"; }
 int startup_resolution_multiplier() { return enhanced_graphics() ? 4 : 3; }
 int startup_ds_option() { return 1; }

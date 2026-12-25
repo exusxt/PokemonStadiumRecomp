@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Android loads localized menu, battle and minigame artwork directly from the selected German ROM. HD textures remain optional. Existing Stadium4x packs can still match localized artwork through their US texture keys.
+
 ## [0.2.0-beta12](https://github.com/exusxt/PokemonStadiumRecomp/releases/tag/0.2.0-beta12) — First public release of this fork
 
 This Android release includes a signed ARM64 APK (version code 13). The gameplay and display changes were tested on the AYN Thor.

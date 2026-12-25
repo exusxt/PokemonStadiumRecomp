@@ -37,6 +37,17 @@
 #include "recomp.h"
 
 #ifdef __ANDROID__
+/* Keep the original decompressor's register effects and only replace a
+ * verified image after it has landed in its US-sized allocation. */
+extern void __real_Yay0_Decompress(uint8_t*, recomp_context*);
+extern void stadium_localize_art(uint8_t*, uint32_t, uint32_t);
+void __wrap_Yay0_Decompress(uint8_t* rdram, recomp_context* ctx) {
+    const uint32_t dst = (uint32_t)ctx->r5;
+    const uint32_t size = MEM_WU(4, ctx->r4);
+    __real_Yay0_Decompress(rdram, ctx);
+    stadium_localize_art(rdram, dst, size);
+}
+
 /* Redirect display arguments only. Never replace the nickname in the
  * Pokémon record (also used for registration, Transfer Pak and saving).
  * 1CF30.c: draw and measure; 2E110.c: battle message substitution. */

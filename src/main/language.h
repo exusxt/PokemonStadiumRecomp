@@ -1,7 +1,7 @@
 #pragma once
 // Text in another language (Spanish / French / German), taken from the player's own
-// copy of that version of Stadium. The game code stays the US version; only
-// its text archive ("textdata") is swapped, as the 3DS port does.
+// copy of that version of Stadium. The game code stays the US version. Android
+// also reads German trainer names, audio and artwork from the selected ROM.
 
 #include <cstdint>
 #include <string>

@@ -28,6 +28,7 @@
 #include <mutex>
 #ifdef __ANDROID__
 #include <miniz.h>
+#include "yay0.h"
 #endif
 
 #include "app_paths.h"
@@ -248,7 +249,151 @@ extern "C" uint32_t stadium_display_name(const uint8_t* rdram, uint32_t addr) {
     return item.localized;
 }
 
+#ifdef __ANDROID__
+namespace {
+// The US loader allocates by decompressed size. German compressed sizes differ,
+// so never write a European stream into a US-sized compressed allocation.
+// Identify each original by size AND CRC of its word-swapped RDRAM image.
+struct Artwork {
+    uint32_t german;
+    uint32_t size;
+    uint32_t us_crc;
+    uint32_t de_size = size;
+};
+
+constexpr Artwork artwork[] = {
+    {0x04971D0, 0x4ADD0, 0x54F4E1E5u}, // common_menu0_ui
+    {0x04B5500, 0x03F20, 0x5CFF10CFu}, // common_menu1_ui
+    {0x04B6660, 0x2E480, 0x921F311Au}, // common_menu2_ui
+    {0x04C9CA0, 0x49760, 0xCB4B8CE1u}, // area_select_ui
+    {0x04E36F0, 0x305C0, 0x14FCBE46u}, // menu_select_ui
+    {0x04FBB10, 0x2EE60, 0x7FCCE32Bu}, // stadium_select_ui
+    {0x0521FA0, 0x0EAA0, 0xB6D24300u}, // title_ui
+    {0x05F7060, 0x25560, 0xAA358658u}, // cup_ball_select_ui
+    {0x060A8F0, 0x41210, 0xB082B7CFu}, // trade_select_ui
+    {0x061B280, 0xCD590, 0xAA3E8BF1u}, // kids_club_select_ui
+    {0x0665C00, 0x03400, 0x4F3F332Bu}, // gym_leader_castle_clear_gfx
+    {0x066D830, 0x548A0, 0xCF12D78Bu}, // kids_club_game_ui
+    {0x068FFC0, 0x0CB50, 0x8D765EF5u}, // cup_clear_ui
+    {0x06A1120, 0x08400, 0xD991DBFEu}, // victory_palace_plate_text
+    {0x06C2730, 0x0B8A0, 0x42C7CDA3u}, // battle_ui
+    {0x06CC6D0, 0x23260, 0xFA26D0F3u}, // badge_ui
+    {0x06E1DF0, 0x1A660, 0xF4FEF337u}, // gym_leader_castle_ui
+    {0x057C1E0, 0x0A750, 0x6696AC29u}, // Stadium model 6
+    {0x121F4F0, 0x32640, 0xFE3F6FB1u}, // Pokemon model 123
+    {0x14D1BA0, 0x0B310, 0xC93658E1u, 0x0C690}, // model 167
+    {0x14D6BD0, 0x0A840, 0x33E98672u, 0x0A380}, // model 168
+};
+
+using Images = std::array<std::vector<uint8_t>, std::size(artwork)>;
+Images images;
+std::atomic<bool> art_ready{false};
+
+// Convert NPOD packing to the segment offsets used by the US display lists.
+void arrange_art(uint32_t address, std::vector<uint8_t>& data) {
+    auto begin = data.begin();
+    switch (address) {
+    case 0x4B6660: // common menu: the 36x36 button precedes the controller icons
+        std::rotate(begin + 0x6C00, begin + 0x7620, begin + 0x14F00);
+        break;
+    case 0x4E36F0: { // main menu: warning, round badge and panel moved to front
+        auto de = data;
+        auto move = [&](size_t src, size_t end, size_t dst) {
+            std::copy(de.begin() + src, de.begin() + end, begin + dst);
+        };
+        move(0x7C40, 0x16460, 0);
+        move(0, 0xA20, 0xE820);
+        move(0x16460, 0x1EFC0, 0xF240);
+        move(0x1040, 0x7C40, 0x17DA0);
+        move(0x1EFC0, 0x230C0, 0x1E9A0);
+        move(0xA20, 0x1040, 0x22AA0);
+        break;
+    }
+    case 0x4FBB10: // Stadium selection: round badge
+        std::rotate(begin + 0x28EC0, begin + 0x294E0, begin + 0x2EE60);
+        break;
+    }
+}
+
+bool install_german_art(uint8_t* rdram, std::span<const uint8_t> us,
+                        std::span<const uint8_t> de, std::vector<uint8_t>& extension) {
+    constexpr size_t bg = 0x3CB130, entry = bg + 0x40; // backgrounds[3]
+    constexpr size_t jpeg = 0x3D6130, jpeg_size = 0x9940;
+    if (us.size() != 0x2000000 || de.size() != 0x2000000 ||
+        mz_crc32(0, de.data(), de.size()) != 0x9F22A945u ||
+        be32(us.data() + entry) != 0x184C0 || be32(us.data() + entry + 4) != 0x7470 ||
+        mz_crc32(0, us.data() + 0x3E35F0, 0x7470) != 0x3F27FF05u ||
+        mz_crc32(0, us.data() + 0x880B10, 3200) != 0x476DCA19u)
+        return false;
+
+    Images prepared;
+    for (size_t i = 0; i < prepared.size(); ++i) {
+        const auto& spec = artwork[i];
+        const auto bytes = de.subspan(spec.german);
+        if (std::memcmp(bytes.data(), "PERS-SZP", 8) || be32(bytes.data() + 8) != 24 ||
+            be32(bytes.data() + 12) != spec.de_size) return false;
+        auto& data = prepared[i];
+        data = yay0(bytes.subspan(24));
+        if (data.size() != spec.de_size) return false;
+        arrange_art(spec.german, data);
+        for (size_t j = 0; j < data.size(); j += 4)
+            std::reverse(data.begin() + j, data.begin() + j + 4);
+    }
+
+    // The German JPEG is larger. Append it after textdata; PI reads the
+    // relocated entry through the same ROM extension as the language text.
+    const auto offset = (extension.size() + 15) & ~size_t(15);
+    extension.resize(offset);
+    extension.insert(extension.end(), de.begin() + jpeg, de.begin() + jpeg + jpeg_size);
+    uint8_t header[8];
+    put_be32(header, uint32_t(recomp::rom_extension_base + offset - bg));
+    put_be32(header + 4, jpeg_size);
+    auto patch = [rdram](uint32_t at, const uint8_t* data, size_t size) {
+        if (!recomp::patch_rom(at, data, size)) return false;
+        for (size_t i = 0; i < size; ++i) rdram[(0x30000000u + at + i) ^ 3] = data[i];
+        return true;
+    };
+    // Only the Jynx icon differs in the 152-entry raw RGBA16 archive.
+    if (!patch(entry, header, sizeof header) ||
+        !patch(0x880B10, de.data() + 0x85EB10, 40 * 40 * 2)) return false;
+    images = std::move(prepared);
+    art_ready.store(true);
+    return true;
+}
+
+} // namespace
+
+extern "C" void stadium_localize_art(uint8_t* rdram, uint32_t dst, uint32_t size) {
+    if (!art_ready.load() || dst < 0x80000000u || dst >= 0x80800000u ||
+        (dst & 3) || size > 0x80800000u - dst) return;
+    auto* out = rdram + (dst - 0x80000000u);
+    for (size_t i = 0; i < images.size(); ++i) {
+        const auto& spec = artwork[i];
+        if (spec.size != size || mz_crc32(0, out, size) != spec.us_crc) continue;
+        // The model fragments also contain code, geometry and relocations.
+        // Only copy their verified texels, never an entire European fragment.
+        const auto* src = images[i].data();
+        switch (spec.german) {
+        case 0x57C1E0: std::memcpy(out + 0x5180, src + 0x5180, 0x800); break;
+        case 0x121F4F0: std::memcpy(out + 0x1040, src + 0x1040, 0x400); break;
+        case 0x14D1BA0:
+        case 0x14D6BD0:
+            // Gold and silver 32x32 RGBA16 maps. The German model changes
+            // both the order of the texture descriptors and the fragment size.
+            std::memcpy(out + (spec.german == 0x14D1BA0 ? 0x2140 : 0x1D78), src + 0x840, 0x800);
+            std::memcpy(out + (spec.german == 0x14D1BA0 ? 0x3940 : 0x2D78), src + 0x1840, 0x800);
+            break;
+        default: std::memcpy(out, src, size); break;
+        }
+        return;
+    }
+}
+#endif
+
 void apply(uint8_t* rdram) {
+#ifdef __ANDROID__
+    art_ready.store(false);
+#endif
     const std::string lang = cfg_value("language");
     if (lang.empty() || lang == "en") return;
     const char region = lang == "es" ? 'S' : lang == "fr" ? 'F' : lang == "de" ? 'D' : 0;
@@ -297,6 +442,12 @@ void apply(uint8_t* rdram) {
         std::lock_guard lock(g_mutex);
         g_archive = archive;
     }
+#ifdef __ANDROID__
+    if (lang == "de") {
+        std::fprintf(stderr, "[language] %s\n", install_german_art(rdram, us, other, archive)
+            ? "German ROM artwork ready" : "artwork layout mismatch; keeping US graphics");
+    }
+#endif
     recomp::set_rom_extension(std::move(archive));
     names_ready.store(true);
 #ifdef __ANDROID__

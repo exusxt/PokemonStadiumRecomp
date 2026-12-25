@@ -33,7 +33,7 @@ Play Pokémon Stadium natively on Android with German commentary, support for us
 
 After selecting the US ROM, open **Language** and tap **Choose the German, Spanish or French Pokémon Stadium ROM**. Select your German copy. The launcher checks its region and checksum, remembers the file and switches to **Deutsch**. Press **Spielen** to start. You can use the same flow for Spanish or French game text.
 
-The US v1.0 game code still runs. On Android, the German ROM supplies the game text, Pokémon and move names, built-in trainer nicknames and commentary. Words embedded in artwork may remain in English.
+The US v1.0 game code still runs. On Android, the German ROM supplies the game text, Pokémon and move names, built-in trainer nicknames and commentary. In builds after beta12, selecting **Deutsch** also loads German menu artwork, battle labels and other localized graphics from the German ROM. No HD texture pack is required.
 
 ### Import your own HD texture pack
 
@@ -118,7 +118,7 @@ Widescreen battles, 60 fps and the language are in the launcher's **Settings**. 
 
 - Widescreen: trainer name boxes start at the screen edge and jump into place as they slide in, and some full-screen move effects (Surf's blue tint, Stun Spore and others) stop short of the screen edges. The team-confirm screen's fade stays 4:3; menus are 4:3 on purpose.
 - 60 fps: some Pokémon look see-through or split for a moment when they move quickly (seen on Slowbro, Dragonite, Gastly).
-- Words embedded in menu graphics stay in English. The announcer stays in English except when using German on Android.
+- German ROM artwork and commentary are Android features. Other languages and desktop builds may still show English artwork and use the English announcer.
 - Android: GB Tower takes about 50 seconds to load and its picture is off-centre.
 - Inherited from upstream: see [`ISSUES.md`](ISSUES.md).
 
