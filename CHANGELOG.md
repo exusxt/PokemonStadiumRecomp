@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.0-beta15
+
+Android version code 16. Manual backup and restore were tested on the AYN Thor.
+
+- Added **Back up now** and **Restore** to the Android launcher. Automatic backups still run when the launcher opens and before play.
+- Backups retain earlier versions, reuse identical copies and verify files with SHA-256. The launcher shows the verification time and status for each file.
+- Restore individual Stadium or Game Boy saves by date, including older backups without checksums. The launcher asks for confirmation and backs up the current save before restoring.
+- Restoring a Game Boy save disconnects the selected player’s previous save link and uses a separate local copy. The original file stays unchanged.
+
 ## 0.2.0-beta14
 
 Android version code 15. Startup and controller changes were tested on the AYN Thor.

@@ -95,7 +95,7 @@ public class LauncherActivity extends Activity {
         Lang.set(cfg.get("language"));
         setContentView(buildUi());
         refresh();
-        new Thread(this::backupSaves).start();
+        automaticBackup();
         if (!"off".equals(cfg.get("check_updates"))) new Thread(this::checkForUpdate).start();
     }
 
@@ -202,10 +202,15 @@ public class LauncherActivity extends Activity {
         column.addView(header(tr("Save backups", "Copias de seguridad", "Spielstände sichern")));
         backupStatus = text("", 15, Color.rgb(200, 206, 222), false);
         column.addView(backupStatus);
-        column.addView(button(tr("Choose backup folder", "Elegir carpeta de copias", "Sicherungsordner auswählen"), v -> {
-            if (busy) return;
-            startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE), PICK_BACKUP_DIR);
-        }));
+        column.addView(button(tr("Choose backup folder", "Elegir carpeta de copias", "Sicherungsordner auswählen"), v -> chooseBackupFolder()));
+        LinearLayout actions = row();
+        saveNow = button(backupTitle(), v -> backupNow());
+        restore = button(restoreTitle(), v -> chooseRestore());
+        actions.addView(saveNow, weight());
+        actions.addView(restore, weight());
+        column.addView(actions);
+        backupResult = text("", 14, Color.WHITE, false);
+        column.addView(backupResult);
 
         message = text("", 14, Color.rgb(250, 204, 40), false);
         message.setPadding(0, dp(12), 0, 0);
@@ -376,7 +381,7 @@ public class LauncherActivity extends Activity {
             return true;
         }
         if (code == KeyEvent.KEYCODE_BUTTON_B && event.getAction() == KeyEvent.ACTION_UP) {
-            finish();
+            if (!busy) finish();
             return true;
         }
         return super.dispatchKeyEvent(event);
@@ -409,10 +414,14 @@ public class LauncherActivity extends Activity {
         playButton.setEnabled(rom != null && !busy);
         playButton.setAlpha(playButton.isEnabled() ? 1f : 0.5f);
         String tree = cfg.get("backup_tree");
+        saveNow.setEnabled(!busy && tree != null && !tree.isEmpty());
+        restore.setEnabled(saveNow.isEnabled());
+        saveNow.setAlpha(saveNow.isEnabled() ? 1f : 0.5f);
+        restore.setAlpha(saveNow.getAlpha());
         backupStatus.setText(tree == null || tree.isEmpty()
                 ? tr("Not set. Saves live in the app folder, which Android deletes if the app is uninstalled.",
                      "Sin elegir. Las partidas están en la carpeta de la app, que Android borra si desinstalas la app.", "Kein Ordner ausgewählt. Android löscht die Spielstände im App-Ordner bei der Deinstallation.")
-                : tr("Saves are copied to: ", "Las partidas se copian en: ", "Sicherungskopien in: ") + Uri.decode(Uri.parse(tree).getLastPathSegment()) + "/StadiumRecomp");
+                : tr("Auto-backup on launch and Play — ", "Copia al abrir y jugar — ", "Automatisch beim Öffnen und vor dem Spielen — ") + Uri.decode(Uri.parse(tree).getLastPathSegment()) + "/StadiumRecomp");
         String langRom = cfg.get("language_rom");
         boolean other = "de".equals(cfg.get("language")) || "es".equals(cfg.get("language")) || "fr".equals(cfg.get("language"));
         boolean haveLangRom = langRom != null && !langRom.isEmpty() && new File(dir, langRom).exists();
@@ -469,11 +478,12 @@ public class LauncherActivity extends Activity {
         busy = true;
         refresh();
         progress(tr("Syncing your saves…", "Sincronizando tus partidas…", "Spielstände werden synchronisiert…"), -1);
+        Map<String,String> snapshot = new LinkedHashMap<>(cfg);
         new Thread(() -> {
             // Pull in changes made to the players' own save files since last time
             // (e.g. in an emulator), so Stadium sees the latest Pokémon.
-            java.util.List<String> warnings = SaveSync.syncBeforePlay(this, dir, cfg);
-            backupSaves();
+            java.util.List<String> warnings = SaveSync.syncBeforePlay(this, dir, snapshot);
+            backupSaves(snapshot);
             progressDone();
             ui.post(() -> {
                 if (isFinishing() || isDestroyed()) return;
@@ -527,12 +537,23 @@ public class LauncherActivity extends Activity {
         if (result != RESULT_OK || data == null || data.getData() == null) return;
         final Uri uri = data.getData();
         if (request == PICK_BACKUP_DIR) {
-            getContentResolver().takePersistableUriPermission(uri,
-                    Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
-            cfg.put("backup_tree", uri.toString());
-            writeConfig();
+            try {
+                getContentResolver().takePersistableUriPermission(uri,
+                        Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+            } catch (SecurityException e) {
+                backupResult.setText(tr("Choose a writable folder.", "Elige una carpeta con permiso de escritura.",
+                        "Bitte einen beschreibbaren Ordner wählen."));
+                return;
+            }
+            String previous = cfg.put("backup_tree", uri.toString());
+            if (!writeConfig()) {
+                if (previous == null) cfg.remove("backup_tree");
+                else cfg.put("backup_tree", previous);
+                return;
+            }
             refresh();
-            new Thread(this::backupSaves).start();
+            backupResult.setText(tr("Folder selected. Back up or restore now.", "Carpeta elegida. Puedes guardar o restaurar.",
+                    "Ordner ausgewählt. Jetzt sichern oder wiederherstellen."));
             return;
         }
         busy = true;
@@ -732,59 +753,161 @@ public class LauncherActivity extends Activity {
 
     // ---- Save backups -------------------------------------------------------
 
-    /**
-     * Copies the Stadium save and each player's cart save into StadiumRecomp/ in
-     * the folder the player chose. That folder survives uninstalling the app,
-     * unlike the app folder. Runs when the launcher opens (after a session) and
-     * on Play. Overwrites the previous copies.
-     */
-    private synchronized void backupSaves() {
-        String tree = cfg.get("backup_tree");
+    private Button saveNow, restore;
+    private TextView backupResult;
+
+    private void chooseBackupFolder() {
+        if (!busy) startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE), PICK_BACKUP_DIR);
+    }
+
+    private String backupTitle() { return tr("Back up now", "Guardar copia", "Jetzt sichern"); }
+    private String restoreTitle() { return tr("Restore", "Restaurar", "Wiederherstellen"); }
+
+    private void automaticBackup() {
+        Map<String,String> snapshot = new LinkedHashMap<>(cfg);
+        if (snapshot.containsKey("backup_tree")) new Thread(() -> backupSaves(snapshot)).start();
+    }
+
+    // Serialize the startup copy, Play and manual operations, including across activity recreation.
+    private static final Object BACKUP_LOCK = new Object();
+
+    private void backupSaves(Map<String,String> snapshot) {
+        String tree = snapshot.get("backup_tree");
         if (tree == null || tree.isEmpty()) return;
-        java.util.List<File> files = new java.util.ArrayList<>();
-        File[] stadium = new File(dir, "saves").listFiles((d, n) -> n.endsWith(".bin"));
-        if (stadium != null) java.util.Collections.addAll(files, stadium);
-        for (int p = 1; p <= 2; p++) {
-            String s = cfg.get("p" + p + "_save");
-            if (s != null && !s.isEmpty() && new File(dir, s).exists()) files.add(new File(dir, s));
-        }
-        if (files.isEmpty()) return;
-        try {
-            Uri treeUri = Uri.parse(tree);
-            Uri root = android.provider.DocumentsContract.buildDocumentUriUsingTree(treeUri,
-                    android.provider.DocumentsContract.getTreeDocumentId(treeUri));
-            Uri folder = findOrCreate(treeUri, root, "StadiumRecomp", android.provider.DocumentsContract.Document.MIME_TYPE_DIR);
-            for (File f : files) {
-                Uri doc = findOrCreate(treeUri, folder, f.getName(), "application/octet-stream");
-                try (InputStream in = new FileInputStream(f); OutputStream out = getContentResolver().openOutputStream(doc, "wt")) {
-                    if (out == null) continue;
-                    byte[] buf = new byte[1 << 16];
-                    int n;
-                    while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+        synchronized (BACKUP_LOCK) {
+            StringBuilder result = new StringBuilder();
+            boolean failed = false;
+            try {
+                SaveBackups backups = new SaveBackups(this, tree);
+                for (int player = 0; player <= 2; player++) {
+                    File file = SaveBackups.local(dir, snapshot, player);
+                    if (file != null && file.isFile()) {
+                        try {
+                            String verified = backups.save(file, player);
+                            result.append("\n✓ ").append(verified);
+                        } catch (IOException | SecurityException e) {
+                            failed = true;
+                            result.append("\n✗ ").append(file.getName()).append(" — ").append(e.getMessage());
+                        }
+                    }
                 }
+                if (failed) {
+                    result.insert(0, tr("Backup incomplete", "Copia incompleta", "Sicherung unvollständig"));
+                } else if (result.length() == 0) {
+                    result.append(tr("No local saves yet.", "Todavía no hay partidas locales.", "Noch keine lokalen Spielstände."));
+                } else {
+                    String now = new java.text.SimpleDateFormat("HH:mm:ss", Locale.getDefault()).format(new java.util.Date());
+                    result.insert(0, tr("Verified at ", "Verificado a las ", "Geprüft um ") + now);
+                }
+            } catch (Exception e) {
+                Log.w(TAG, "save backup failed", e);
+                result.insert(0, tr("Backup failed — ", "Error de copia — ", "Sicherung fehlgeschlagen — ") + e.getMessage());
             }
-            Log.i(TAG, "backed up " + files.size() + " save(s)");
-        } catch (Exception e) {
-            Log.w(TAG, "save backup failed", e);
-            say(tr("Save backup failed: ", "Falló la copia de seguridad: ", "Sicherung fehlgeschlagen: ") + e.getMessage() + tr(". Choose the backup folder again.", ". Elige otra vez la carpeta de copias.", ". Wähle den Sicherungsordner erneut aus."));
+            ui.post(() -> {
+                if (tree.equals(cfg.get("backup_tree"))) backupResult.setText(result.toString());
+            });
         }
     }
 
-    private Uri findOrCreate(Uri treeUri, Uri parent, String name, String mime) throws IOException {
-        String parentId = android.provider.DocumentsContract.getDocumentId(parent);
-        Uri children = android.provider.DocumentsContract.buildChildDocumentsUriUsingTree(treeUri, parentId);
-        try (Cursor c = getContentResolver().query(children, new String[] {
-                android.provider.DocumentsContract.Document.COLUMN_DOCUMENT_ID,
-                android.provider.DocumentsContract.Document.COLUMN_DISPLAY_NAME }, null, null, null)) {
-            while (c != null && c.moveToNext()) {
-                if (name.equals(c.getString(1))) {
-                    return android.provider.DocumentsContract.buildDocumentUriUsingTree(treeUri, c.getString(0));
-                }
+    private interface BackupJob { Runnable run() throws Exception; }
+
+    private void backupJob(String title, BackupJob job) {
+        if (busy) return;
+        busy = true;
+        refresh();
+        progress(title + "…", -1);
+        new Thread(() -> {
+            Runnable done;
+            try {
+                synchronized (BACKUP_LOCK) { done = job.run(); }
+            } catch (Exception e) {
+                Log.w(TAG, title, e);
+                done = () -> backupResult.setText(title + tr(" failed — ", " falló — ", " fehlgeschlagen — ") + e.getMessage());
             }
-        }
-        Uri created = android.provider.DocumentsContract.createDocument(getContentResolver(), parent, mime, name);
-        if (created == null) throw new IOException("can't create " + name);
-        return created;
+            Runnable callback = done;
+            progressDone();
+            ui.post(() -> {
+                if (isFinishing() || isDestroyed()) return;
+                busy = false;
+                refresh();
+                if (callback != null) callback.run();
+            });
+        }).start();
+    }
+
+    private void backupNow() {
+        Map<String,String> snapshot = new LinkedHashMap<>(cfg);
+        backupJob(backupTitle(), () -> { backupSaves(snapshot); return null; });
+    }
+
+    private android.app.AlertDialog.Builder backupDialog() {
+        return new android.app.AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog)
+                .setNegativeButton(android.R.string.cancel, null);
+    }
+
+    private void chooseRestore() {
+        String tree = cfg.get("backup_tree");
+        backupJob(restoreTitle(), () -> {
+            SaveBackups backups = new SaveBackups(this, tree);
+            return () -> {
+                if (backups.entries.isEmpty()) {
+                    backupResult.setText(tr("No backups in this folder.", "No hay copias en esta carpeta.",
+                            "Keine Sicherungen in diesem Ordner."));
+                    return;
+                }
+                String[] items = new String[backups.entries.size()];
+                for (int i = 0; i < items.length; i++) items[i] = backups.entries.get(i).label();
+                backupDialog().setTitle(restoreTitle()).setItems(items, (dialog, index) -> {
+                    SaveBackups.Entry entry = backups.entries.get(index);
+                    if (entry.stadium()) confirmRestore(backups, entry, 0);
+                    else backupDialog().setTitle(entry.name).setItems(new String[]{
+                            tr("Player 1", "Jugador 1", "Spieler 1"), tr("Player 2", "Jugador 2", "Spieler 2")},
+                            (d, p) -> confirmRestore(backups, entry, p + 1)).show();
+                }).show();
+            };
+        });
+    }
+
+    private void confirmRestore(SaveBackups backups, SaveBackups.Entry entry, int player) {
+        String target = player == 0 ? "Pokémon Stadium" : tr("Player ", "Jugador ", "Spieler ") + player;
+        String note = player == 0
+                ? tr("Replace the Stadium save? The current save will be backed up first.",
+                     "¿Reemplazar la partida de Stadium? Se guardará una copia de la actual.",
+                     "Stadium-Spielstand ersetzen? Der aktuelle Stand wird vorher gesichert.")
+                : tr("Use a separate local copy for this player? This removes the current save link. The original file stays unchanged.",
+                     "¿Usar una copia local para este jugador? Se eliminará el vínculo actual sin modificar el original.",
+                     "Eine separate lokale Kopie für diesen Spieler verwenden? Die bisherige Verknüpfung wird gelöst. Die Originaldatei bleibt unverändert.");
+        if (entry.hash == null) note += "\n\n" + tr("Older backup without a checksum.",
+                "Copia antigua sin suma de verificación.", "Ältere Sicherung ohne Prüfsumme.");
+        backupDialog().setTitle(restoreTitle() + " — " + target)
+                .setMessage(entry.label() + "\n\n" + note)
+                .setPositiveButton(restoreTitle(), (d, w) -> restoreSave(backups, entry, player)).show();
+    }
+
+    private void restoreSave(SaveBackups backups, SaveBackups.Entry entry, int player) {
+        File current = SaveBackups.local(dir, cfg, player);
+        backupJob(restoreTitle(), () -> {
+            byte[] data = backups.read(entry);
+            if (current != null && current.exists()) backups.save(current, player);
+            File temp = SaveBackups.install(dir, player, data);
+            return () -> {
+                if (player != 0) {
+                    String key = "p" + player + "_save";
+                    Map<String,String> before = new LinkedHashMap<>(cfg);
+                    cfg.remove(key + "_uri");
+                    cfg.put(key, "carts/" + temp.getName());
+                    if (!writeConfig()) {
+                        cfg.clear();
+                        cfg.putAll(before);
+                        temp.delete();
+                        backupResult.setText(tr("Restore failed", "Error de restauración", "Wiederherstellung fehlgeschlagen"));
+                        return;
+                    }
+                    refresh();
+                }
+                backupResult.setText(tr("Restored — ", "Restaurado — ", "Wiederhergestellt — ") + entry.label());
+            };
+        });
     }
 
     // ---- Progress window ----------------------------------------------------

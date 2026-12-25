@@ -45,6 +45,14 @@ Play Pokémon Stadium natively on Android with German commentary, support for us
 
 **Updating or switching builds:** The Android launcher checks [this fork’s releases](https://github.com/exusxt/PokemonStadiumRecomp/releases) for newer APKs, including pre-releases. Install over your existing app if it uses the same signing key. If Android reports a signature conflict, **back up your saves and verify the copies before uninstalling**. Uninstalling removes the app’s private data.
 
+### Back up and restore saves (beta15 and later)
+
+Under **Save backups**, choose a writable folder outside the app. If you already have backups, choose the **parent** of the `StadiumRecomp` folder. Selecting a folder does not overwrite your saves.
+
+- **Back up now** copies the Stadium save and local Game Boy saves for both players. Check the verification time and file list. Changed saves get separate versions. Identical copies are verified and reused. Automatic backups still run when the launcher opens and before play.
+- **Restore** lists individual files by date. Select one and confirm the destination. The launcher checks its size and, for new backups, its SHA-256 checksum. Older backups have no checksum.
+- Restoring Stadium first backs up the current save. For a Game Boy save, choose player 1 or 2. Restoration switches that player to a separate local copy and disconnects the previous save link. The original file stays unchanged. Future changes stay in the app until you link a file again.
+
 ### Play in German
 
 After selecting the US ROM, open **Language** and tap **Choose the German, Spanish or French Pokémon Stadium ROM**. Select your German copy. The launcher checks its region and checksum, remembers the file and switches to **Deutsch**. Press **Spielen** to start. You can use the same flow for Spanish or French game text.
