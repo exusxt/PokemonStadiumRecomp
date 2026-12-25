@@ -2,19 +2,25 @@
 
 Play Pokémon Stadium natively on Android with German commentary, support for user-provided HD textures and a second-screen battle panel. This fork builds on [bearfeet0511/PokemonStadiumRecomp](https://github.com/bearfeet0511/PokemonStadiumRecomp). We tested the graphics profiles, startup and controller changes on the **AYN Thor**. Single-screen devices can play without the battle panel.
 
-**[Release 0.2.0-beta14](https://github.com/exusxt/PokemonStadiumRecomp/releases/tag/0.2.0-beta14)** · [Full changelog](CHANGELOG.md) · [Recompa](#choose-this-fork-in-recompa) · [Android setup](#install-the-android-apk) · [HD texture packs](#import-your-own-hd-texture-pack)
+**[Release 0.2.0-beta15](https://github.com/exusxt/PokemonStadiumRecomp/releases/tag/0.2.0-beta15)** · [Full changelog](CHANGELOG.md) · [Recompa](#choose-this-fork-in-recompa) · [Android setup](#install-the-android-apk) · [HD texture packs](#import-your-own-hd-texture-pack)
 
 | Download | Size | What you need it for |
 | --- | ---: | --- |
-| [Signed Android APK](https://github.com/exusxt/PokemonStadiumRecomp/releases/download/0.2.0-beta14/StadiumRecomp-android-0.2.0-beta14-15.apk) | 371 MiB | Install the game launcher on ARM64 Android devices. |
-| [Stadium4x Builder for Windows](https://github.com/exusxt/PokemonStadiumRecomp/releases/download/0.2.0-beta14/Stadium4x-Builder-Windows.zip) | 215 MiB | Optional tool to create an HD texture pack from your own ROMs. |
-| [Recompa manifest](https://github.com/exusxt/PokemonStadiumRecomp/releases/download/0.2.0-beta14/recompa.json) | 3 KiB | Recompa reads this automatically. Skip it for manual installation. |
+| [Signed Android APK](https://github.com/exusxt/PokemonStadiumRecomp/releases/download/0.2.0-beta15/StadiumRecomp-android-0.2.0-beta15-16.apk) | 371 MiB | Install the game launcher on ARM64 Android devices. |
+| [Stadium4x Builder for Windows](https://github.com/exusxt/PokemonStadiumRecomp/releases/download/0.2.0-beta15/Stadium4x-Builder-Windows.zip) | 215 MiB | Optional tool to create an HD texture pack from your own ROMs. |
+| [Recompa manifest](https://github.com/exusxt/PokemonStadiumRecomp/releases/download/0.2.0-beta15/recompa.json) | 3 KiB | Recompa reads this automatically. Skip it for manual installation. |
 
-**You need your own Pokémon Stadium US v1.0 ROM**, even if you play in German. No game ROM is included. The [release notes](https://github.com/exusxt/PokemonStadiumRecomp/releases/tag/0.2.0-beta14) list SHA-256 checksums for all three downloads.
+**You need your own Pokémon Stadium US v1.0 ROM**, even if you play in German. No game ROM is included. The [release notes](https://github.com/exusxt/PokemonStadiumRecomp/releases/tag/0.2.0-beta15) list SHA-256 checksums for all three downloads.
 
 ![A widescreen battle on the AYN Thor's top screen, with the battle panel on the bottom screen: the team with HP, and the active Pokémon's moves with PP and C-buttons](docs/screenshots/thor-battle.jpg)
 
 ## What’s new since beta12
+
+### Beta15 (Android version code 16)
+
+- **Back up now** saves Stadium and Game Boy progress on demand. The launcher shows when it verified each backup and flags any files it couldn’t copy. Automatic backups still run when you open the launcher and before you play.
+- **Restore** lets you choose an individual save by date, including backups from older releases. The launcher asks for confirmation and backs up the current save before restoring.
+- We tested [manual backup and restore](#back-up-and-restore-saves) on the **AYN Thor**.
 
 ### Beta14 (Android version code 15)
 
@@ -37,15 +43,15 @@ Play Pokémon Stadium natively on Android with German commentary, support for us
 
 ## Install the Android APK
 
-1. On a device with **Android 9 or newer, ARM64 and Vulkan**, download the [signed APK](https://github.com/exusxt/PokemonStadiumRecomp/releases/download/0.2.0-beta14/StadiumRecomp-android-0.2.0-beta14-15.apk). Choose the APK under **Assets** if you use the release page.
+1. On a device with **Android 9 or newer, ARM64 and Vulkan**, download the [signed APK](https://github.com/exusxt/PokemonStadiumRecomp/releases/download/0.2.0-beta15/StadiumRecomp-android-0.2.0-beta15-16.apk). Choose the APK under **Assets** if you use the release page.
 2. Open the APK from **Downloads**. If prompted, allow that browser or file manager to install apps, then tap **Install**. You can turn the permission off again afterward.
 3. Open **Stadium Recomp** and tap **Choose Pokémon Stadium ROM (US v1.0)**. Select your US v1.0 ROM. Revision A (v1.1) is unsupported.
 4. Select **Choose backup folder** and pick a folder outside the app, such as a subfolder of Documents. This keeps backup copies accessible if you uninstall.
 5. Press **Play**. In the launcher, use the D-pad to move, A to select, B to close and Start to play.
 
-**Updating or switching builds:** The Android launcher checks [this fork’s releases](https://github.com/exusxt/PokemonStadiumRecomp/releases) for newer APKs, including pre-releases. Install over your existing app if it uses the same signing key. If Android reports a signature conflict, **back up your saves and verify the copies before uninstalling**. Uninstalling removes the app’s private data.
+**Updating or switching builds.** If you use beta14 from this fork, install beta15 over the existing app. The Android launcher checks [this fork’s releases](https://github.com/exusxt/PokemonStadiumRecomp/releases) for newer APKs, including pre-releases. Install over your existing app if it uses the same signing key. If Android reports a signature conflict, **back up your saves and verify the copies before uninstalling**. Uninstalling removes the app’s private data.
 
-### Back up and restore saves (beta15 and later)
+### Back up and restore saves
 
 Under **Save backups**, choose a writable folder outside the app. If you already have backups, choose the **parent** of the `StadiumRecomp` folder. Selecting a folder does not overwrite your saves.
 
@@ -82,7 +88,7 @@ The importer supports gzip-compressed RGBA8 HTC files with 32-bit Rice keys. HTS
 
 ### Build your own HD texture pack on Windows
 
-The optional [Stadium4x Builder](https://github.com/exusxt/PokemonStadiumRecomp/releases/download/0.2.0-beta14/Stadium4x-Builder-Windows.zip) for Windows 11 x64 includes Python and both upscaling models. You supply the ROMs. No game textures or finished packs are included.
+The optional [Stadium4x Builder](https://github.com/exusxt/PokemonStadiumRecomp/releases/download/0.2.0-beta15/Stadium4x-Builder-Windows.zip) for Windows 11 x64 includes Python and both upscaling models. You supply the ROMs. No game textures or finished packs are included.
 
 1. Extract the ZIP to a folder such as Downloads. If `C:\Stadium4x` already contains files, move that folder first. Run `Stadium4x.cmd`.
 2. Choose **1** for German and select your US v1.0 ROM followed by your German ROM. Choose **2** for US v1.0 only. The builder creates `C:\Stadium4x`.
@@ -114,7 +120,7 @@ The [changelog](CHANGELOG.md) covers all changes since [upstream beta5](https://
 - **Gen1Recomp saves** (Windows for now). Use a [Gen1Recomp](https://github.com/bryanthaboi/gen1recomp) save slot as a cart; changes are merged back, keeping mod data such as nuzlocke tracking.
 - **Widescreen battles** (experimental). Menus stay 4:3.
 - **60 fps** (experimental). In-between frames while the game runs at its normal speed. On the AYN Thor, use Performance mode for smooth send-outs.
-- **Save safety.** Automatic backups every session; on Android, saves can also be copied to a folder of your choice that survives uninstalling.
+- **Save safety.** On Android, [back up and restore saves](#back-up-and-restore-saves) in a folder that survives uninstalling. The launcher keeps earlier versions and verifies new backups with SHA-256.
 - **Online play** is available for testing in upstream Windows netplay builds.
 
 ## Game Boy saves
@@ -125,7 +131,7 @@ Stadium only accepts a Red/Blue/Yellow save that was made inside a Pokémon Cent
 
 ## Windows
 
-This fork’s beta14 game build is for Android. The Windows download is the optional texture pack builder. The Windows builds below come from upstream and may differ from this fork. To use this fork’s desktop changes, [build from source](#building-from-source).
+This fork’s beta15 game build is for Android. The Windows download is the optional texture pack builder. The Windows builds below come from upstream and may differ from this fork. To use this fork’s desktop changes, [build from source](#building-from-source).
 
 1. Download `PokemonStadiumRecomp-…-win64.zip` from [Releases](https://github.com/bearfeet0511/PokemonStadiumRecomp/releases) and unzip it anywhere.
 2. Run `PokemonStadiumRecomp.exe`. The launcher asks for your Pokémon Stadium ROM the first time (`.z64`, `.n64` or `.v64`).
