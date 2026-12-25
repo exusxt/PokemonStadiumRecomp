@@ -7,8 +7,9 @@ Play Pokémon Stadium natively on Android with German commentary, support for us
 | Download | Size | What you need it for |
 | --- | ---: | --- |
 | [Signed Android APK](https://github.com/exusxt/PokemonStadiumRecomp/releases/download/0.2.0-beta12/StadiumRecomp-android-0.2.0-beta12-13.apk) | 371 MiB | Install the game launcher on ARM64 Android devices. |
+| [Stadium4x Builder for Windows](https://github.com/exusxt/PokemonStadiumRecomp/releases/download/0.2.0-beta12/Stadium4x-Builder-Windows.zip) | 216 MiB | Optional tool to create an HD texture pack from your own ROMs. |
 
-**You need your own Pokémon Stadium US v1.0 ROM**, even if you play in German. No game ROM is included. The [release notes](https://github.com/exusxt/PokemonStadiumRecomp/releases/tag/0.2.0-beta12) list the SHA-256 checksum for the APK.
+**You need your own Pokémon Stadium US v1.0 ROM**, even if you play in German. No game ROM is included. The [release notes](https://github.com/exusxt/PokemonStadiumRecomp/releases/tag/0.2.0-beta12) list SHA-256 checksums for the APK and the builder ZIP.
 
 ![A widescreen battle on the AYN Thor's top screen, with the battle panel on the bottom screen: the team with HP, and the active Pokémon's moves with PP and C-buttons](docs/screenshots/thor-battle.jpg)
 
@@ -37,6 +38,17 @@ The Android launcher supports optional HD texture packs. **We do not distribute 
 3. Press **Play**. The game uses original artwork wherever the pack has no matching texture.
 
 You can toggle **HD textures** independently of **Enhanced graphics**. The importer supports gzip-compressed RGBA8 HTC files with 32-bit Rice keys. HTS files are unsupported.
+
+### Build your own HD texture pack on Windows
+
+The optional [Stadium4x Builder](https://github.com/exusxt/PokemonStadiumRecomp/releases/download/0.2.0-beta12/Stadium4x-Builder-Windows.zip) for Windows 11 x64 includes Python and both upscaling models. You supply the ROMs. No game textures or finished packs are included.
+
+1. Extract the ZIP to a folder such as Downloads. If `C:\Stadium4x` already contains files, move that folder first. Run `Stadium4x.cmd`.
+2. Choose **1** for German and select your US v1.0 ROM followed by your German ROM. Choose **2** for US v1.0 only. The builder creates `C:\Stadium4x`.
+3. Install [chaiNNer 0.26.1](https://github.com/chaiNNer-org/chaiNNer/releases/tag/v0.26.1), then install PyTorch in its Dependency Manager. Run the four `.chn` workflows in `C:\Stadium4x` in order, one at a time. Leave the output paths unchanged.
+4. Run `Stadium4x.cmd` again and choose **3**. Copy `Stadium-DE-4x.htc` or `Stadium-US-4x.htc` from `C:\Stadium4x` to Android and select **Settings → Import HD textures (.htc)**.
+
+[Builder setup and troubleshooting](tools/stadium4x/README.md)
 
 ## What this fork changes
 
