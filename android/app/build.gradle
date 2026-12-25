@@ -7,9 +7,10 @@ plugins {
 // driving 1,000 generated C files through Gradle's CMake integration adds nothing.
 def buildAndroid = new File(rootProject.projectDir, "../build-android")
 
-// Include only the catalog manifest, never the repository or its ROM files.
+// Explicit allowlist for APK assets. Never package the repository or ROMs.
 def recompaAssets = tasks.register('prepareRecompaAssets', Sync) {
     from(rootProject.file('../recompa.json'))
+    from(rootProject.file('../assets/gamecontrollerdb.txt'))
     into(layout.buildDirectory.dir('generated/recompa/assets'))
 }
 
@@ -25,8 +26,8 @@ android {
         targetSdk 34
         // versionCode must go up with every Android release: the launcher's update
         // check compares it with the number at the end of the release's APK name.
-        versionCode 14
-        versionName "0.2.0-beta13"
+        versionCode 15
+        versionName "0.2.0-beta14"
         ndk {
             abiFilters 'arm64-v8a'
         }

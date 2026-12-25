@@ -1000,6 +1000,9 @@ extern "C" size_t recomp_audio_pcm_window(void) {
 }
 
 static void queue_samples(int16_t* audio_data, size_t sample_count) {
+#ifdef __ANDROID__
+    if (!audio_device) return;
+#endif
     apcm_record(audio_data, sample_count);
 
     // T1: raw emulator-rate PCM exactly as the game produced it (R,L order; the
@@ -1142,6 +1145,9 @@ static void queue_samples(int16_t* audio_data, size_t sample_count) {
 }
 
 static size_t get_frames_remaining() {
+#ifdef __ANDROID__
+    if (!audio_device) return 0;
+#endif
     // Fast-forward: report an empty audio buffer so the game thread
     // keeps generating audio chunks (and advancing logic) without
     // waiting for playback. Real audio queues will desync but the
@@ -1226,6 +1232,12 @@ static void set_frequency(uint32_t freq) {
 //                                                 non-controller named device.
 // Returning nullptr means "let SDL track the system default."
 static const char* select_audio_device() {
+#ifdef __ANDROID__
+    // Android hotplug events can put numeric device IDs ahead of the default.
+    // SDL OpenSL ES only accepts the system output. Let Android route it.
+    fprintf(stderr, "[PSR] -> audio device: Android system default\n");
+    return nullptr;
+#else
     const int count = SDL_GetNumAudioDevices(0 /* iscapture=0 -> output */);
     if (count <= 0) return nullptr;  // can't enumerate â€” use SDL default
 
@@ -1300,6 +1312,7 @@ static const char* select_audio_device() {
     fprintf(stderr, "[PSR] -> audio device: SDL default "
                     "(no non-controller device found)\n");
     return nullptr;  // nothing better â€” let SDL pick
+#endif
 }
 
 // WASAPI host-boundary probes (audio_host_probe.cpp): (1) log the TRUE engine mix
@@ -1369,12 +1382,41 @@ static void reset_audio(uint32_t output_freq) {
     // actually opened so there is exactly ONE resampler (the bridge). Channels and
     // format stay fixed (F32 stereo == typical WASAPI mix format -> no conversion).
     SDL_AudioSpec obtained{};
+#ifdef __ANDROID__
+    // Keep a timed callback with SDL's silent driver if both real outputs fail.
+    // The game uses the number of buffered frames to pace audio production.
+    const std::string first_driver = SDL_GetCurrentAudioDriver() ? SDL_GetCurrentAudioDriver() : "";
+    const char* alternate = first_driver == "android" ? "openslES" : "android";
+    const char* drivers[] = {nullptr, alternate, "dummy"};
+    for (const char* driver : drivers) {
+        if (driver) {
+            SDL_QuitSubSystem(SDL_INIT_AUDIO);
+            SDL_SetHintWithPriority(SDL_HINT_AUDIODRIVER, driver, SDL_HINT_OVERRIDE);
+            if (SDL_InitSubSystem(SDL_INIT_AUDIO) != 0) {
+                fprintf(stderr, "[PSR][audio] %s init failed: %s\n", driver, SDL_GetError());
+                continue;
+            }
+        } else if (first_driver.empty()) {
+            continue;
+        }
+        obtained = {};
+        audio_device = SDL_OpenAudioDevice(dev_name, false, &spec_desired, &obtained,
+                                           SDL_AUDIO_ALLOW_FREQUENCY_CHANGE);
+        if (audio_device) break;
+        fprintf(stderr, "[PSR][audio] %s open failed: %s\n", SDL_GetCurrentAudioDriver(), SDL_GetError());
+    }
+    if (!audio_device) {
+        fprintf(stderr, "[PSR][audio] No audio device available, continuing without sound\n");
+        return;
+    }
+#else
     audio_device = SDL_OpenAudioDevice(dev_name, false, &spec_desired, &obtained,
                                        SDL_AUDIO_ALLOW_FREQUENCY_CHANGE);
     if (audio_device == 0) {
         fprintf(stderr, "SDL error opening audio device: %s\n", SDL_GetError());
         std::exit(EXIT_FAILURE);
     }
+#endif
     // Target everything at the rate SDL actually gave us, never the hardcoded one.
     output_sample_rate = (obtained.freq > 0) ? (uint32_t)obtained.freq : output_freq;
     update_audio_converter();
@@ -1997,7 +2039,13 @@ gpr get_entrypoint_address();
 // Must run after SDL_INIT_GAMECONTROLLER and before any SDL_IsGameController.
 // Also re-run after the pre-boot launcher, whose SDL_Quit clears the mappings.
 static void load_controller_mapping_db() {
-    const std::string db = pkmnstadium::app_file("assets/gamecontrollerdb.txt").string();
+    std::string db = pkmnstadium::app_file("assets/gamecontrollerdb.txt").string();
+#ifdef __ANDROID__
+    // SDL resolves relative paths through Android's AssetManager. Keep support
+    // for a user-supplied mapping database in the app's external files.
+    std::error_code ec;
+    if (!std::filesystem::is_regular_file(db, ec)) db = "gamecontrollerdb.txt";
+#endif
     int added = SDL_GameControllerAddMappingsFromFile(db.c_str());
     if (added < 0) {
         std::fprintf(stderr, "[PSR] controller DB NOT loaded (%s): %s\n", db.c_str(), SDL_GetError());
@@ -2132,12 +2180,20 @@ int main(int argc, char** argv) {
         std::fflush(stderr);
     }
 
+#ifdef __ANDROID__
+    // A failed audio initialization must not disable gamepad input.
+    if (SDL_InitSubSystem(SDL_INIT_GAMECONTROLLER) != 0)
+        fprintf(stderr, "[PSR] Controller init failed: %s\n", SDL_GetError());
+    if (SDL_InitSubSystem(SDL_INIT_AUDIO) != 0)
+        fprintf(stderr, "[PSR][audio] Default driver init failed: %s\n", SDL_GetError());
+#else
     SDL_InitSubSystem(SDL_INIT_AUDIO | SDL_INIT_GAMECONTROLLER);
+#endif
     // Deliver raw SDL_JOY* events too, not just SDL_CONTROLLER* ones, so the
     // rebind scan can capture inputs the GameController mapping can't express
     // (issue #15: 8BitDo 64 C-buttons on raw buttons 16/17 + a Z-rotation axis).
     SDL_JoystickEventState(SDL_ENABLE);
-    std::fprintf(stderr, "[PSR] SDL audio/controller init OK\n"); std::fflush(stderr);
+    std::fprintf(stderr, "[PSR] SDL audio/controller init complete\n"); std::fflush(stderr);
 
     // â”€â”€ Controller mapping database (issue #15: 8BitDo 64 & others) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
     // SDL only surfaces a device through the SDL_GameController API if it has a
@@ -2178,6 +2234,7 @@ int main(int argc, char** argv) {
             std::fprintf(stderr, "[PSR] launcher: QUIT -> exiting\n"); std::fflush(stderr);
             return 0;
         }
+#ifndef __ANDROID__
         // recomp-ui owned an SDL session and called SDL_Quit() on close, tearing
         // down the AUDIO/GAMECONTROLLER subsystems + controller mappings set up
         // above. Re-establish them for the game.
@@ -2186,6 +2243,7 @@ int main(int argc, char** argv) {
         load_controller_mapping_db();
         // The rebind page may have edited input.cfg; reload PSR's bindings.
         pkmnstadium::input::load();
+#endif
         // Persist the chosen ROM so the ROM-selection block below picks it up.
         if (chosen[0] != '\0') {
             std::ofstream rc(pkmnstadium::exe_dir() / "rom.cfg", std::ios::trunc);

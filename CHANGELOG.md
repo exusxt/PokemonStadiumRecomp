@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.0-beta14
+
+Android version code 15. Startup and controller changes were tested on the AYN Thor.
+
+- Bundled the SDL controller database on Android and kept support for custom mappings.
+- Android now tries an alternate audio driver if opening the system output fails. If audio remains unavailable, the game continues without sound.
+- Fixed an intermittent Android startup exit when SDL listed a numeric audio device before the system output. Android now uses the default audio route regardless of device order.
+- Updated the Recompa description and setup instructions for all four graphics profiles, German ROM artwork and optional HD texture packs.
+
 ## 0.2.0-beta13
 
 Android version code 14. All four graphics profiles were tested on the AYN Thor with HD textures both enabled and disabled.

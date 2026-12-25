@@ -8,7 +8,7 @@
   "type": "recomp",
   "upstream": "https://github.com/bearfeet0511/PokemonStadiumRecomp",
   "license": "GPL-3.0-only",
-  "description": "Native Android port with a dual-screen battle panel, support for user-provided HD texture packs and German commentary. Requires Vulkan and your own Pokémon Stadium US v1.0 ROM.",
+  "description": "Android port with a dual-screen battle panel, four graphics profiles and optional HD texture packs. German artwork and commentary load directly from your German ROM. Requires Vulkan and your own US v1.0 ROM.",
   "dual_screen": true,
   "asset_pattern": "^StadiumRecomp-android-.*-[0-9]+\\.apk$",
   "assets": [
@@ -29,7 +29,7 @@
       "delivery": {
         "mode": "in_app_picker"
       },
-      "instructions_md": "Tap **Choose Pokémon Stadium ROM (US v1.0)** in the launcher and select the prepared file. US revisions 1 and 2 are unsupported. Press **Play** to start."
+      "instructions_md": "Tap **Choose Pokémon Stadium ROM (US v1.0)** and select your US v1.0 ROM. Revisions 1 and 2 are unsupported. Under **Settings → Graphics profile**, choose Vanilla (1×), Vanilla Enhanced (1× with 2× MSAA), Standard (3×, default) or Enhanced (4× with 2× MSAA). Tap **Play** to start."
     },
     {
       "id": "language",
@@ -59,7 +59,7 @@
       "delivery": {
         "mode": "in_app_picker"
       },
-      "instructions_md": "Select the US ROM first. Under **Language**, tap **Choose the German, Spanish or French Pokémon Stadium ROM** and select your additional ROM. All three add localized text and Pokémon names. German also adds commentary and trainer nicknames."
+      "instructions_md": "Select the US v1.0 ROM first. Under **Language**, tap **Choose the German, Spanish or French Pokémon Stadium ROM**. Selecting your second ROM activates its language. All three provide localized text and Pokémon names. German also adds trainer nicknames, commentary and artwork for menus, battles and minigames. No HD pack is needed."
     },
     {
       "id": "hd_textures",
@@ -70,7 +70,7 @@
       "delivery": {
         "mode": "in_app_picker"
       },
-      "instructions_md": "HD texture packs are optional. This project does not supply a pack. In **Settings → Import HD textures (.htc)**, select your own compatible legacy RGBA8 HTC file without unpacking it. Import enables **HD textures** automatically. You can turn them off independently of **Enhanced graphics**."
+      "instructions_md": "No texture pack is included. Use your own compatible gzip-compressed RGBA8 .htc file or create one with the optional Stadium4x Builder for Windows. In **Settings → Import HD textures (.htc)**, select the file without unpacking it. Import enables **HD textures** automatically. You can toggle them independently of the graphics profile."
     }
   ]
 }
