@@ -8,7 +8,7 @@
   "type": "recomp",
   "upstream": "https://github.com/bearfeet0511/PokemonStadiumRecomp",
   "license": "GPL-3.0-only",
-  "description": "Native Android port with a dual-screen battle panel, optional HD textures and German commentary. Requires Vulkan and your own Pokémon Stadium US v1.0 ROM.",
+  "description": "Native Android port with a dual-screen battle panel, support for user-provided HD texture packs and German commentary. Requires Vulkan and your own Pokémon Stadium US v1.0 ROM.",
   "dual_screen": true,
   "asset_pattern": "^StadiumRecomp-android-.*-[0-9]+\\.apk$",
   "assets": [
@@ -63,14 +63,14 @@
     },
     {
       "id": "hd_textures",
-      "label": "Optional HD texture pack (.htc)",
+      "label": "Your own HD texture pack (.htc, optional)",
       "optional": true,
       "manual": true,
       "accepted": [],
       "delivery": {
         "mode": "in_app_picker"
       },
-      "instructions_md": "In **Settings → Import HD textures (.htc)**, select a compatible legacy RGBA8 HTC file without unpacking it. Import enables **HD textures** automatically. You can turn them off independently of **Enhanced graphics**."
+      "instructions_md": "HD texture packs are optional. This project does not supply a pack. In **Settings → Import HD textures (.htc)**, select your own compatible legacy RGBA8 HTC file without unpacking it. Import enables **HD textures** automatically. You can turn them off independently of **Enhanced graphics**."
     }
   ]
 }

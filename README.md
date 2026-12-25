@@ -2,7 +2,7 @@
 
 Play Pokémon Stadium natively on Android with German commentary, support for user-provided HD textures and a second-screen battle panel. This fork builds on [bearfeet0511/PokemonStadiumRecomp](https://github.com/bearfeet0511/PokemonStadiumRecomp). Its first public release was tested on the **AYN Thor**. Single-screen devices can play without the battle panel.
 
-**[Release 0.2.0-beta12](https://github.com/exusxt/PokemonStadiumRecomp/releases/tag/0.2.0-beta12)** · [Full changelog](CHANGELOG.md) · [Android setup](#install-the-android-apk)
+**[Release 0.2.0-beta12](https://github.com/exusxt/PokemonStadiumRecomp/releases/tag/0.2.0-beta12)** · [Full changelog](CHANGELOG.md) · [Android setup](#install-the-android-apk) · [HD texture packs](#import-your-own-hd-texture-pack)
 
 | Download | Size | What you need it for |
 | --- | ---: | --- |
@@ -27,6 +27,16 @@ Play Pokémon Stadium natively on Android with German commentary, support for us
 After selecting the US ROM, open **Language** and tap **Choose the German, Spanish or French Pokémon Stadium ROM**. Select your German copy. The launcher checks its region and checksum, remembers the file and switches to **Deutsch**. Press **Spielen** to start. You can use the same flow for Spanish or French game text.
 
 The US v1.0 game code still runs. On Android, the German ROM supplies the game text, Pokémon and move names, built-in trainer nicknames and commentary. Words embedded in artwork may remain in English.
+
+### Import your own HD texture pack
+
+The Android launcher supports optional HD texture packs. **We do not distribute texture packs with the APK or as release downloads.**
+
+1. Copy your own compatible legacy GLideN64 `.htc` file to your device. Leave it compressed and allow space for the extracted cache.
+2. Open **Settings → Import HD textures (.htc)** and select the file. The launcher enables **HD textures** after a successful import.
+3. Press **Play**. The game uses original artwork wherever the pack has no matching texture.
+
+You can toggle **HD textures** independently of **Enhanced graphics**. The importer supports gzip-compressed RGBA8 HTC files with 32-bit Rice keys. HTS files are unsupported.
 
 ## What this fork changes
 
