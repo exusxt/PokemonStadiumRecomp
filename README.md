@@ -1,17 +1,33 @@
 # Pokémon Stadium Recomp for Android
 
-Play Pokémon Stadium natively on Android with German commentary, support for user-provided HD textures and a second-screen battle panel. This fork builds on [bearfeet0511/PokemonStadiumRecomp](https://github.com/bearfeet0511/PokemonStadiumRecomp). Its first public release was tested on the **AYN Thor**. Single-screen devices can play without the battle panel.
+Play Pokémon Stadium natively on Android with German commentary, support for user-provided HD textures and a second-screen battle panel. This fork builds on [bearfeet0511/PokemonStadiumRecomp](https://github.com/bearfeet0511/PokemonStadiumRecomp). We tested the graphics profiles, startup and controller changes on the **AYN Thor**. Single-screen devices can play without the battle panel.
 
-**[Release 0.2.0-beta12](https://github.com/exusxt/PokemonStadiumRecomp/releases/tag/0.2.0-beta12)** · [Full changelog](CHANGELOG.md) · [Recompa](#choose-this-fork-in-recompa) · [Android setup](#install-the-android-apk) · [HD texture packs](#import-your-own-hd-texture-pack)
+**[Release 0.2.0-beta14](https://github.com/exusxt/PokemonStadiumRecomp/releases/tag/0.2.0-beta14)** · [Full changelog](CHANGELOG.md) · [Recompa](#choose-this-fork-in-recompa) · [Android setup](#install-the-android-apk) · [HD texture packs](#import-your-own-hd-texture-pack)
 
 | Download | Size | What you need it for |
 | --- | ---: | --- |
-| [Signed Android APK](https://github.com/exusxt/PokemonStadiumRecomp/releases/download/0.2.0-beta12/StadiumRecomp-android-0.2.0-beta12-13.apk) | 371 MiB | Install the game launcher on ARM64 Android devices. |
-| [Stadium4x Builder for Windows](https://github.com/exusxt/PokemonStadiumRecomp/releases/download/0.2.0-beta12/Stadium4x-Builder-Windows.zip) | 216 MiB | Optional tool to create an HD texture pack from your own ROMs. |
+| [Signed Android APK](https://github.com/exusxt/PokemonStadiumRecomp/releases/download/0.2.0-beta14/StadiumRecomp-android-0.2.0-beta14-15.apk) | 371 MiB | Install the game launcher on ARM64 Android devices. |
+| [Stadium4x Builder for Windows](https://github.com/exusxt/PokemonStadiumRecomp/releases/download/0.2.0-beta14/Stadium4x-Builder-Windows.zip) | 215 MiB | Optional tool to create an HD texture pack from your own ROMs. |
+| [Recompa manifest](https://github.com/exusxt/PokemonStadiumRecomp/releases/download/0.2.0-beta14/recompa.json) | 3 KiB | Recompa reads this automatically. Skip it for manual installation. |
 
-**You need your own Pokémon Stadium US v1.0 ROM**, even if you play in German. No game ROM is included. The [release notes](https://github.com/exusxt/PokemonStadiumRecomp/releases/tag/0.2.0-beta12) list SHA-256 checksums for the APK and the builder ZIP.
+**You need your own Pokémon Stadium US v1.0 ROM**, even if you play in German. No game ROM is included. The [release notes](https://github.com/exusxt/PokemonStadiumRecomp/releases/tag/0.2.0-beta14) list SHA-256 checksums for all three downloads.
 
 ![A widescreen battle on the AYN Thor's top screen, with the battle panel on the bottom screen: the team with HP, and the active Pokémon's moves with PP and C-buttons](docs/screenshots/thor-battle.jpg)
+
+## What’s new since beta12
+
+### Beta14 (Android version code 15)
+
+- **Startup and sound.** Fixed an intermittent exit when Android listed a numbered audio device first. The game now uses the system output, tries another driver if needed and continues without sound if both fail.
+- **Controllers.** The APK includes 296 Android mappings from the SDL controller database. You can still supply your own mappings.
+- **Recompa.** The catalog description and setup instructions now cover all four graphics profiles, German artwork and optional HD packs.
+
+### Beta13 (Android version code 14)
+
+- **German artwork.** Menus, battles and minigames load localized graphics directly from your German ROM, with or without an HD pack. Existing Stadium4x packs can still match German artwork using US texture keys.
+- **Graphics profiles.** [Vanilla and Vanilla Enhanced](#choose-a-graphics-profile) added two native-resolution options. Standard remains the default. Existing Enhanced selections carry over.
+- **Launcher.** Fixed a first-launch exit after toggling HD textures. The launcher saves settings before starting the game, avoids redundant writes and blocks duplicate launches.
+- **Diagnostics.** The app keeps the previous run’s log in `stderr.previous.log` and records startup settings in `launch.log`. On Android 11 and later, it also records recent process exit reasons.
 
 ## Choose this fork in Recompa
 
@@ -21,7 +37,7 @@ Play Pokémon Stadium natively on Android with German commentary, support for us
 
 ## Install the Android APK
 
-1. On a device with **Android 9 or newer, ARM64 and Vulkan**, download the [signed APK](https://github.com/exusxt/PokemonStadiumRecomp/releases/download/0.2.0-beta12/StadiumRecomp-android-0.2.0-beta12-13.apk). Choose the APK under **Assets** if you use the release page.
+1. On a device with **Android 9 or newer, ARM64 and Vulkan**, download the [signed APK](https://github.com/exusxt/PokemonStadiumRecomp/releases/download/0.2.0-beta14/StadiumRecomp-android-0.2.0-beta14-15.apk). Choose the APK under **Assets** if you use the release page.
 2. Open the APK from **Downloads**. If prompted, allow that browser or file manager to install apps, then tap **Install**. You can turn the permission off again afterward.
 3. Open **Stadium Recomp** and tap **Choose Pokémon Stadium ROM (US v1.0)**. Select your US v1.0 ROM. Revision A (v1.1) is unsupported.
 4. Select **Choose backup folder** and pick a folder outside the app, such as a subfolder of Documents. This keeps backup copies accessible if you uninstall.
@@ -33,7 +49,18 @@ Play Pokémon Stadium natively on Android with German commentary, support for us
 
 After selecting the US ROM, open **Language** and tap **Choose the German, Spanish or French Pokémon Stadium ROM**. Select your German copy. The launcher checks its region and checksum, remembers the file and switches to **Deutsch**. Press **Spielen** to start. You can use the same flow for Spanish or French game text.
 
-The US v1.0 game code still runs. On Android, the German ROM supplies the game text, Pokémon and move names, built-in trainer nicknames and commentary. In builds after beta12, selecting **Deutsch** also loads German menu artwork, battle labels and other localized graphics from the German ROM. No HD texture pack is required.
+The US v1.0 game code still runs. On Android, the German ROM supplies the game text, Pokémon and move names, built-in trainer nicknames and commentary. Selecting **Deutsch** also loads German menu artwork, battle labels and other localized graphics from the German ROM. No HD texture pack is required.
+
+### Choose a graphics profile
+
+Open **Settings → Graphics profile** in the Android launcher. You can change HD textures, widescreen battles and 60 fps independently of the profile.
+
+| Profile | Internal resolution | Anti-aliasing (MSAA) |
+| --- | --- | --- |
+| Vanilla | 1× (native) | Off |
+| Vanilla Enhanced | 1× (native) | 2× |
+| Standard (default) | 3× | Off |
+| Enhanced | 4× | 2× |
 
 ### Import your own HD texture pack
 
@@ -43,13 +70,11 @@ The Android launcher supports optional HD texture packs. **We do not distribute 
 2. Open **Settings → Import HD textures (.htc)** and select the file. The launcher enables **HD textures** after a successful import.
 3. Press **Play**. The game uses original artwork wherever the pack has no matching texture.
 
-You can toggle **HD textures** independently of **Enhanced graphics**. The importer supports gzip-compressed RGBA8 HTC files with 32-bit Rice keys. HTS files are unsupported.
-
-Starting with Android version 0.2.0-beta13, open **Settings → Graphics profile** to choose **Vanilla** (1× native resolution, no MSAA), **Vanilla Enhanced** (1×, 2× MSAA), **Standard** (default, 3×, no MSAA) or **Enhanced** (4×, 2× MSAA). HD textures, widescreen battles and 60 fps remain independent.
+The importer supports gzip-compressed RGBA8 HTC files with 32-bit Rice keys. HTS files are unsupported.
 
 ### Build your own HD texture pack on Windows
 
-The optional [Stadium4x Builder](https://github.com/exusxt/PokemonStadiumRecomp/releases/download/0.2.0-beta12/Stadium4x-Builder-Windows.zip) for Windows 11 x64 includes Python and both upscaling models. You supply the ROMs. No game textures or finished packs are included.
+The optional [Stadium4x Builder](https://github.com/exusxt/PokemonStadiumRecomp/releases/download/0.2.0-beta14/Stadium4x-Builder-Windows.zip) for Windows 11 x64 includes Python and both upscaling models. You supply the ROMs. No game textures or finished packs are included.
 
 1. Extract the ZIP to a folder such as Downloads. If `C:\Stadium4x` already contains files, move that folder first. Run `Stadium4x.cmd`.
 2. Choose **1** for German and select your US v1.0 ROM followed by your German ROM. Choose **2** for US v1.0 only. The builder creates `C:\Stadium4x`.
@@ -67,7 +92,7 @@ The [changelog](CHANGELOG.md) covers all changes since [upstream beta5](https://
 | German localization | German game text and launcher support on Android and desktop. Android also translates save management, backups, update messages and the battle panel, including all 165 move names. |
 | Pokémon names | Android displays localized default names for all 151 species in team selection, battles and the lower panel using German, Spanish or French ROMs. Player records and saves stay unchanged. A nickname identical to that species’ default US name displays as the localized name. |
 | Trainer teams and commentary | Android loads German opponent nicknames for both rounds and the built-in quick battle teams, plus six audio banks with 657 announcer clips. Rental pools stay unchanged. If either archive fails validation, only that component falls back to US data. |
-| Graphics | Optional **Enhanced graphics** raises internal resolution from 3× to 4× and enables 2× MSAA. The default stays at 3× with MSAA off. RT64 loads imported HD textures on demand. |
+| Graphics | Choose from four [graphics profiles](#choose-a-graphics-profile). RT64 loads imported HD textures on demand. |
 | Waking the device | Fixed the black upper screen after closing and reopening the Thor while audio and the lower screen continued working. |
 | Team selection | Fixed colored and white rectangles behind N64 buttons, hands and Poké Balls after the first Stadium battle. |
 | Battle panel | HP follows the upper screen’s damage and healing animation, so the lower display no longer reveals incoming damage early. |
@@ -92,7 +117,7 @@ Stadium only accepts a Red/Blue/Yellow save that was made inside a Pokémon Cent
 
 ## Windows
 
-This fork’s beta12 release ships an Android APK only. The Windows builds below come from upstream and may differ from this fork. To use this fork’s desktop changes, [build from source](#building-from-source).
+This fork’s beta14 game build is for Android. The Windows download is the optional texture pack builder. The Windows builds below come from upstream and may differ from this fork. To use this fork’s desktop changes, [build from source](#building-from-source).
 
 1. Download `PokemonStadiumRecomp-…-win64.zip` from [Releases](https://github.com/bearfeet0511/PokemonStadiumRecomp/releases) and unzip it anywhere.
 2. Run `PokemonStadiumRecomp.exe`. The launcher asks for your Pokémon Stadium ROM the first time (`.z64`, `.n64` or `.v64`).
