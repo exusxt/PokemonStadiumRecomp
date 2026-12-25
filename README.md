@@ -2,7 +2,7 @@
 
 Play Pokémon Stadium natively on Android with German commentary, support for user-provided HD textures and a second-screen battle panel. This fork builds on [bearfeet0511/PokemonStadiumRecomp](https://github.com/bearfeet0511/PokemonStadiumRecomp). Its first public release was tested on the **AYN Thor**. Single-screen devices can play without the battle panel.
 
-**[Release 0.2.0-beta12](https://github.com/exusxt/PokemonStadiumRecomp/releases/tag/0.2.0-beta12)** · [Full changelog](CHANGELOG.md) · [Android setup](#install-the-android-apk) · [HD texture packs](#import-your-own-hd-texture-pack)
+**[Release 0.2.0-beta12](https://github.com/exusxt/PokemonStadiumRecomp/releases/tag/0.2.0-beta12)** · [Full changelog](CHANGELOG.md) · [Recompa](#choose-this-fork-in-recompa) · [Android setup](#install-the-android-apk) · [HD texture packs](#import-your-own-hd-texture-pack)
 
 | Download | Size | What you need it for |
 | --- | ---: | --- |
@@ -12,6 +12,12 @@ Play Pokémon Stadium natively on Android with German commentary, support for us
 **You need your own Pokémon Stadium US v1.0 ROM**, even if you play in German. No game ROM is included. The [release notes](https://github.com/exusxt/PokemonStadiumRecomp/releases/tag/0.2.0-beta12) list SHA-256 checksums for the APK and the builder ZIP.
 
 ![A widescreen battle on the AYN Thor's top screen, with the battle panel on the bottom screen: the team with HP, and the active Pokémon's moves with PP and C-buttons](docs/screenshots/thor-battle.jpg)
+
+## Choose this fork in Recompa
+
+1. Open [Pokémon Stadium on Recompa](https://recompa.app/port/pokemon-stadium-recomp/) or search for **Pokémon Stadium** in the Recompa app.
+2. Under **Versions of this port**, choose **Pokémon Stadium Recomp (German commentary + HD textures)**.
+3. Check that the repository is `exusxt/PokemonStadiumRecomp` before installing. The `bearfeet0511/PokemonStadiumRecomp` entry is the upstream version.
 
 ## Install the Android APK
 
