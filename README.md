@@ -2,7 +2,15 @@
 
 [![Available on Recompa](https://recompa.app/badge-en.svg)](https://recompa.app/port/pokemon-stadium-recomp/)
 
-Play Pokémon Stadium natively on Android in English, German, French, Spanish or Italian. Each language includes commentary and artwork. You can also use your own HD texture packs and a second-screen battle panel. This fork builds on [bearfeet0511/PokemonStadiumRecomp](https://github.com/bearfeet0511/PokemonStadiumRecomp). We tested the graphics profiles, startup and controller changes on the **AYN Thor**. Single-screen devices can play without the battle panel.
+## Full support for all four European language ROMs on Android
+
+**Deutsch · Français · Español · Italiano · English**
+
+As of beta16, the German, French, Spanish and Italian editions of Pokémon Stadium have the same localization features on Android. Each language includes the original announcer, game text, Pokémon and move names, opposing trainers’ nicknames, and artwork for menus, battles and minigames. The launcher and second-screen battle panel also follow your language choice.
+
+**US v1.0 is required for every language.** Play in English with the US ROM alone, or add your own European language ROM using the [language picker](#choose-a-language). No HD texture pack is required.
+
+All five languages were tested on the **AYN Thor** with HD textures both enabled and disabled. Single-screen devices can play without the battle panel. This fork builds on [bearfeet0511/PokemonStadiumRecomp](https://github.com/bearfeet0511/PokemonStadiumRecomp).
 
 **[Release 0.2.0-beta16](https://github.com/exusxt/PokemonStadiumRecomp/releases/tag/0.2.0-beta16)** · [Full changelog](CHANGELOG.md) · [Recompa](#choose-this-fork-in-recompa) · [Android setup](#install-the-android-apk) · [HD texture packs](#import-your-own-hd-texture-pack)
 
@@ -14,7 +22,7 @@ Play Pokémon Stadium natively on Android in English, German, French, Spanish or
 | [Stadium4x Builder for Windows](https://github.com/exusxt/PokemonStadiumRecomp/releases/download/0.2.0-beta16/Stadium4x-Builder-Windows.zip) | 215 MiB | Optional tool to create an HD texture pack from your own ROMs. |
 | [Recompa manifest](https://github.com/exusxt/PokemonStadiumRecomp/releases/download/0.2.0-beta16/recompa.json) | 3 KiB | Recompa reads this automatically. Skip it for manual installation. |
 
-**You need your own Pokémon Stadium US v1.0 ROM** for every language. No game ROM is included. The [release notes](https://github.com/exusxt/PokemonStadiumRecomp/releases/tag/0.2.0-beta16) list SHA-256 checksums for all three downloads.
+No ROMs or ready-made texture packs are included. The [release notes](https://github.com/exusxt/PokemonStadiumRecomp/releases/tag/0.2.0-beta16) list SHA-256 checksums for all three downloads.
 
 ![A widescreen battle on the AYN Thor's top screen, with the battle panel on the bottom screen: the team with HP, and the active Pokémon's moves with PP and C-buttons](docs/screenshots/thor-battle.jpg)
 
@@ -22,11 +30,9 @@ Play Pokémon Stadium natively on Android in English, German, French, Spanish or
 
 ### Beta16 (Android version code 17)
 
-- **Italian support and expanded French and Spanish.** Like German, each now includes the announcer, menu and battle graphics, opponent nicknames, launcher dialogs and the second-screen battle panel.
+- **Full European language support.** Beta16 adds Italian and completes French and Spanish localization, bringing all four European language ROMs to the same feature level.
 - **Language picker.** Import each regional ROM once, then switch languages from the launcher. Your own nicknames and save data stay unchanged.
 - **HD textures.** RT64 can match regional artwork to existing packs. The Windows builder now supports all five languages.
-
-We tested all five languages on the **AYN Thor** with HD textures both enabled and disabled.
 
 ### Beta15 (Android version code 16)
 
@@ -72,6 +78,14 @@ Under **Save backups**, choose a writable folder outside the app. If you already
 - Restoring Stadium first backs up the current save. For a Game Boy save, choose player 1 or 2. Restoration switches that player to a separate local copy and disconnects the previous save link. The original file stays unchanged. Future changes stay in the app until you link a file again.
 
 ### Choose a language
+
+| Launcher language | Required base ROM | Additional language ROM | Android support |
+| --- | --- | --- | --- |
+| Deutsch | US v1.0 | Germany (NPOD) | Full |
+| Français | US v1.0 | France (NPOF) | Full |
+| Español | US v1.0 | Spain (NPOS) | Full |
+| Italiano | US v1.0 | Italy (NPOI) | Full |
+| English | US v1.0 | None | Full |
 
 1. Select your US v1.0 ROM. English works with this ROM alone.
 2. Tap **Language** and choose **Deutsch**, **Français**, **Español** or **Italiano**. When prompted, select your matching regional Pokémon Stadium ROM.
