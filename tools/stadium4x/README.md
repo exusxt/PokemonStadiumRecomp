@@ -1,6 +1,30 @@
-# Stadium4x • Windows 11 x64
+# Stadium4x • Linux and Windows
 
-## Deutsch
+## Linux – Deutsch
+
+1. Entpacke das Linux-Archiv außerhalb von `~/Stadium4x`. Öffne im entpackten Ordner ein Terminal und starte `./Stadium4x.sh`.
+2. Wähle **1** Deutsch, **2** Englisch, **4** Französisch, **5** Spanisch oder **6** Italienisch. Wähle zuerst die US-ROM v1.0, danach ggf. die Sprach-ROM. Ohne Zenity gibst du die Dateipfade im Terminal ein.
+3. Öffne in chaiNNer 0.26.1 mit PyTorch nacheinander die vier Workflows in `~/Stadium4x`. Lass den Projektordner am selben Ort. Sichere und verschiebe ihn vor einem neuen Export.
+4. Starte `./Stadium4x.sh` erneut und wähle **3**. Importiere die HTC-Datei aus `~/Stadium4x` auf Android.
+
+Du brauchst Python ab 3.11. Für Debian 13 x86-64 mit Python 3.13 liegt Pillow bei. Falls nötig, installiere unter Debian/Ubuntu `sudo apt install python3-pil zenity`. Die beiden Modelle sind enthalten. chaiNNer und PyTorch installierst du separat.
+
+## Linux – English
+
+Extract the Linux archive outside `~/Stadium4x`. Run `./Stadium4x.sh` from the extracted directory in a terminal. Python 3.11+ and Pillow are required. The Linux x86-64 archive bundles Pillow for CPython 3.13. On Debian/Ubuntu use `sudo apt install python3-pil zenity` if needed. Zenity is optional. Without it, enter ROM paths in the terminal.
+
+Choose **1** for German, **2** for English, **4** for French, **5** for Spanish or **6** for Italian. Select US v1.0 first, then the regional ROM if prompted. Install chaiNNer 0.26.1 and its PyTorch dependency separately. Run workflows 01–04 in `~/Stadium4x` in order. Both models are included. Keep the project in place until finished. Run the launcher again and choose **3** to build the HTC file in `~/Stadium4x`. Move the project before exporting a different language.
+
+For a custom project directory, use the same path for both steps.
+
+```sh
+./Stadium4x.sh export --us USA.z64 --de Germany.z64 --folder ~/Stadium4x-DE
+./Stadium4x.sh build --folder ~/Stadium4x-DE
+```
+
+## Windows 11 x64
+
+### Deutsch
 
 Der Builder erzeugt aus deinen eigenen ROMs einen lokalen Arbeitsordner und aus den fertigen PNGs ein HD-Texturpaket für den Android-Fork. Das Windows-Paket enthält die Laufzeit und zwei KI-Modelle. Es enthält keine ROMs, Spielgrafiken oder fertigen HTC-Pakete.
 
@@ -12,7 +36,7 @@ Der Builder erzeugt aus deinen eigenen ROMs einen lokalen Arbeitsordner und aus 
 
 Die Workflows überspringen vorhandene Ausgaben. Für einen Neustart nach einem Abbruch reicht Play. Falls du die Methode änderst, verschiebe die bisherigen Ausgaben der Gruppe zuerst aus Output. Für ein neues Projekt den ganzen Arbeitsordner sichern und verschieben.
 
-## English
+### English
 
 Extract the entire Windows ZIP outside `C:\Stadium4x`. Keep the builder folder intact. Run `Stadium4x.cmd`. Choose **1** for Germany, **4** for France, **5** for Spain or **6** for Italy. Select USA v1.0 first, then the regional ROM. Choose **2** for USA v1.0 only. The builder checks both byte order and SHA-1, creates the project at `C:\Stadium4x` and refuses to overwrite a nonempty directory. Keep the project files together.
 

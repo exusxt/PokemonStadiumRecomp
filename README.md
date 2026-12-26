@@ -20,9 +20,10 @@ All five languages were tested on the **AYN Thor** with HD textures both enabled
 | --- | ---: | --- |
 | [Signed Android APK](https://github.com/exusxt/PokemonStadiumRecomp/releases/download/0.2.0-beta16/StadiumRecomp-android-0.2.0-beta16-17.apk) | 371 MiB | Install the game launcher on ARM64 Android devices. |
 | [Stadium4x Builder for Windows](https://github.com/exusxt/PokemonStadiumRecomp/releases/download/0.2.0-beta16/Stadium4x-Builder-Windows.zip) | 215 MiB | Optional tool to create an HD texture pack from your own ROMs. |
+| [Stadium4x Builder for Linux x86-64](https://github.com/exusxt/PokemonStadiumRecomp/releases/download/0.2.0-beta16/Stadium4x-Builder-Linux-x86_64.tar.gz) | 109 MiB | Create an HD texture pack from your ROMs with Python 3.11 or newer. |
 | [Recompa manifest](https://github.com/exusxt/PokemonStadiumRecomp/releases/download/0.2.0-beta16/recompa.json) | 3 KiB | Recompa reads this automatically. Skip it for manual installation. |
 
-No ROMs or ready-made texture packs are included. The [release notes](https://github.com/exusxt/PokemonStadiumRecomp/releases/tag/0.2.0-beta16) list SHA-256 checksums for all three downloads.
+No ROMs or ready-made texture packs are included. The [release notes](https://github.com/exusxt/PokemonStadiumRecomp/releases/tag/0.2.0-beta16) list SHA-256 checksums for all four downloads.
 
 ![A widescreen battle on the AYN Thor's top screen, with the battle panel on the bottom screen: the team with HP, and the active Pokémon's moves with PP and C-buttons](docs/screenshots/thor-battle.jpg)
 
@@ -32,7 +33,7 @@ No ROMs or ready-made texture packs are included. The [release notes](https://gi
 
 - **Full European language support.** Beta16 adds Italian and completes French and Spanish localization, bringing all four European language ROMs to the same feature level.
 - **Language picker.** Import each regional ROM once, then switch languages from the launcher. Your own nicknames and save data stay unchanged.
-- **HD textures.** RT64 can match regional artwork to existing packs. The Windows builder now supports all five languages.
+- **HD textures.** RT64 can match regional artwork to existing packs. The Windows and Linux builders support all five languages.
 
 ### Beta15 (Android version code 16)
 
@@ -114,14 +115,18 @@ The Android launcher supports optional HD texture packs. **We do not distribute 
 
 The importer supports gzip-compressed RGBA8 HTC files with 32-bit Rice keys. HTS files are unsupported.
 
-### Build your own HD texture pack on Windows
+### Build your own HD texture pack on Linux or Windows
 
-The optional [Stadium4x Builder](https://github.com/exusxt/PokemonStadiumRecomp/releases/download/0.2.0-beta16/Stadium4x-Builder-Windows.zip) for Windows 11 x64 includes Python and both upscaling models. You supply the ROMs. No game textures or finished packs are included.
+Both downloads include two upscaling models and four workflows. Install [chaiNNer 0.26.1](https://github.com/chaiNNer-org/chaiNNer/releases/tag/v0.26.1) separately and add PyTorch in its Dependency Manager.
 
-1. Extract the ZIP to a folder such as Downloads. If `C:\Stadium4x` already contains files, move that folder first. Run `Stadium4x.cmd`.
-2. Choose **1** for German, **2** for English, **4** for French, **5** for Spanish or **6** for Italian. Select US v1.0 first, then the matching regional ROM if prompted. The builder creates `C:\Stadium4x`.
-3. Install [chaiNNer 0.26.1](https://github.com/chaiNNer-org/chaiNNer/releases/tag/v0.26.1), then install PyTorch in its Dependency Manager. Run the four `.chn` workflows in `C:\Stadium4x` in order, one at a time. Leave the output paths unchanged.
-4. Run `Stadium4x.cmd` again and choose **3**. Copy the resulting `.htc` file from `C:\Stadium4x` to Android and select **Settings → Import HD textures (.htc)**.
+- **[Linux x86-64](https://github.com/exusxt/PokemonStadiumRecomp/releases/download/0.2.0-beta16/Stadium4x-Builder-Linux-x86_64.tar.gz)** — Extract the archive, open a terminal in the extracted `Stadium4x-Builder` directory and run `./Stadium4x.sh`. The project goes in `~/Stadium4x`. You need Python 3.11 or newer. Pillow is bundled for CPython 3.13. On Debian or Ubuntu, install missing dependencies with `sudo apt install python3-pil zenity`. Zenity enables the optional file picker.
+- **[Windows 11 x64](https://github.com/exusxt/PokemonStadiumRecomp/releases/download/0.2.0-beta16/Stadium4x-Builder-Windows.zip)** — Extract the ZIP and run `Stadium4x.cmd`. Python is included. The project goes in `C:\Stadium4x`.
+
+1. Choose **1** for German, **2** for English, **4** for French, **5** for Spanish or **6** for Italian. Select US v1.0 first, then the regional ROM if prompted.
+2. Run workflows **01–04** in the project folder one at a time in chaiNNer. Keep the output paths unchanged.
+3. Start the builder again and choose **3**. Transfer the resulting `.htc` file to Android and select **Settings → Import HD textures (.htc)**.
+
+Keep the builder outside the project folder. Before exporting another language, move the completed project to a different folder.
 
 [Builder setup and troubleshooting](tools/stadium4x/README.md)
 

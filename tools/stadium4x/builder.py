@@ -15,7 +15,8 @@ from PIL import Image
 from rom import decoder, load_rom
 
 HERE = Path(__file__).resolve().parent
-DEFAULT = Path(r'C:\Stadium4x')
+TEMPLATE_ROOT = r'C:\Stadium4x'
+DEFAULT = Path(TEMPLATE_ROOT) if os.name == 'nt' else Path.home() / 'Stadium4x'
 LAYOUT = (HERE / 'layout.json').read_bytes()
 VERSION = hashlib.sha256(LAYOUT).hexdigest()
 FILES, TILES = (json.loads(LAYOUT)[k] for k in ('files', 'tiles'))
@@ -40,8 +41,8 @@ def project_files(folder, dest):
         for node in wf['content']['nodes']:
             values = node['data']['inputData']
             for key, value in values.items():
-                if isinstance(value, str) and value.startswith(str(DEFAULT)):
-                    values[key] = str(dest) + value[len(str(DEFAULT)):]
+                if isinstance(value, str) and value.startswith(TEMPLATE_ROOT + '\\'):
+                    values[key] = str(dest.joinpath(*value[len(TEMPLATE_ROOT)+1:].split('\\')))
         data = json.dumps(wf['content'], ensure_ascii=False, separators=(',', ':'))
         wf['checksum'] = hashlib.md5(data.encode()).hexdigest()
         (folder / template.name).write_text(json.dumps(wf, ensure_ascii=False), encoding='utf8')
@@ -157,6 +158,19 @@ def build(dest):
 
 
 def pick(title):
+    if os.name != 'nt':
+        import subprocess
+        if shutil.which('zenity') and (os.getenv('DISPLAY') or os.getenv('WAYLAND_DISPLAY')):
+            result = subprocess.run(['zenity', '--file-selection', '--title', title],
+                                    stdout=subprocess.PIPE, text=True)
+            if result.returncode == 0 and result.stdout.strip():
+                return Path(result.stdout.rstrip('\n'))
+            if result.returncode == 1:
+                raise SystemExit(0)
+        name = input(f'{title} — ROM path: ').strip().strip('"').strip("'")
+        if not name:
+            raise SystemExit(0)
+        return Path(name).expanduser()
     import ctypes as c
     from ctypes import wintypes as w
 
@@ -191,6 +205,8 @@ def main():
         language.add_argument('--' + code, type=Path)
     parser.add_argument('--folder', type=Path, default=DEFAULT)
     args = parser.parse_args()
+    args.folder = args.folder.expanduser().resolve()
+    print(f'Project: {args.folder}')
     if not args.action:
         print('Stadium4x  |  Pokemon Stadium\n')
         print('1  ROMs entpacken / Extract ROMs (USA + Deutsch)')
