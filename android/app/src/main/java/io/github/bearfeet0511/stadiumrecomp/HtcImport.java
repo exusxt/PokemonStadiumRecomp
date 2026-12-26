@@ -20,7 +20,7 @@ final class HtcImport {
                 byte[] header = new byte[29], buffer = new byte[65536];
                 ByteBuffer fields = ByteBuffer.wrap(header).order(ByteOrder.LITTLE_ENDIAN);
                 in.readFully(header, 0, 4);
-                if (fields.getInt(0) != 0x40020000) throw new IOException("Unsupported HTC header");
+                if (fields.getInt(0) != 0x40020000) throw new IOException(Lang.tr("Unsupported HTC header", "Cabecera HTC no compatible", "HTC-Header nicht unterstützt", "En-tête HTC non pris en charge", "Intestazione HTC non supportata"));
                 out.write(header, 0, 4);
                 long total = 4;
                 for (int first; (first = in.read()) != -1;) {
@@ -30,9 +30,9 @@ final class HtcImport {
                     if (fields.getInt(4) != 0 || w < 1 || h < 1 || w > 4096 || h > 4096 ||
                             fields.getInt(16) != 0x8058 || fields.getInt(20) != 0x14011908 ||
                             header[24] != 1 || size != w*h*4 || size > 16777216)
-                        throw new IOException("Unsupported HTC texture #" + (count + 1));
+                        throw new IOException(Lang.tr("Unsupported HTC texture #", "Textura HTC no compatible #", "Nicht unterstützte HTC-Textur #", "Texture HTC non prise en charge n° ", "Texture HTC non supportata n. ") + (count + 1));
                     total += size + 29;
-                    if (++count > 65536 || total > 1073741824L) throw new IOException("HTC too large");
+                    if (++count > 65536 || total > 1073741824L) throw new IOException(Lang.tr("HTC too large", "HTC demasiado grande", "HTC zu groß", "Fichier HTC trop volumineux", "File HTC troppo grande"));
                     out.write(header);
                     while (size > 0) {
                         int n = Math.min(buffer.length, size);
@@ -41,9 +41,9 @@ final class HtcImport {
                         size -= n;
                     }
                 }
-                if (count == 0) throw new IOException("Empty HTC");
+                if (count == 0) throw new IOException(Lang.tr("Empty HTC", "HTC vacío", "HTC leer", "Fichier HTC vide", "File HTC vuoto"));
             }
-            if (!temp.renameTo(new File(dir, FILE))) throw new IOException("HTC install failed");
+            if (!temp.renameTo(new File(dir, FILE))) throw new IOException(Lang.tr("HTC install failed", "Error al instalar HTC", "HTC-Installation fehlgeschlagen", "Échec de l’installation HTC", "Installazione HTC non riuscita"));
             return count;
         } finally {
             temp.delete();

@@ -42,7 +42,7 @@ std::string startup_graphics_api();   // "auto" | "vulkan" | "d3d12"
 #ifdef __ANDROID__
 int         startup_resolution_multiplier();
 bool        startup_hd_textures();
-bool        startup_german_rom();
+std::string startup_language();
 #endif
 int         startup_ds_option();      // supersampling depth: 1 | 2 | 4
 int         startup_msaa();           // MSAA sample count: 0 | 2 | 4 | 8

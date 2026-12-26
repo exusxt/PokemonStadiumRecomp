@@ -57,7 +57,7 @@ def project_files(folder, dest):
     shutil.copyfile(HERE / 'README.md', folder / 'README.md')
 
 
-def export(us, german, dest):
+def export(us, german, dest, *, fr=None, es=None, it=None):
     if dest.exists() and (not dest.is_dir() or any(dest.iterdir())):
         raise FileExistsError(f'{dest} is not empty. Move your existing project first.')
     rom = load_rom(us, 'us')
@@ -65,7 +65,12 @@ def export(us, german, dest):
     if german:
         rom = load_rom(german, 'de')
         region = 'de'
-    decode = decoder(rom, region)
+    local = None
+    for code, path in [('fr', fr), ('es', es), ('it', it)]:
+        if path:
+            region = code
+            local = load_rom(path, code)
+    decode = decoder(rom, region, local)
     dest.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=dest.parent, prefix='stadium4x-') as tmp:
         folder = Path(tmp) / 'Stadium4x'
@@ -122,7 +127,7 @@ def verify(stream):
 def build(dest):
     state = json.loads((dest / 'project.json').read_bytes())
     region = state['region']
-    if state['layout'] != VERSION or region not in ('de', 'us'):
+    if state['layout'] != VERSION or region not in ('de', 'us', 'fr', 'es', 'it'):
         raise ValueError('Incompatible project. Use the builder that exported it.')
     print('Checking PNGs ...', flush=True)
     validate(dest, set(state['alpha']))
@@ -181,7 +186,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('action', nargs='?', choices=['export', 'build'])
     parser.add_argument('--us', type=Path)
-    parser.add_argument('--de', type=Path)
+    language = parser.add_mutually_exclusive_group()
+    for code in ('de', 'fr', 'es', 'it'):
+        language.add_argument('--' + code, type=Path)
     parser.add_argument('--folder', type=Path, default=DEFAULT)
     args = parser.parse_args()
     if not args.action:
@@ -189,13 +196,22 @@ def main():
         print('1  ROMs entpacken / Extract ROMs (USA + Deutsch)')
         print('2  ROM entpacken / Extract ROM (USA only)')
         print('3  Upscaling fertig / Build HTC')
+        print('4  Extraire les textures / Extract ROMs (USA + France)')
+        print('5  Extraer texturas / Extract ROMs (USA + Spain)')
+        print('6  Estrai texture / Extract ROMs (USA + Italy)')
         print('0  Ende / Exit')
         choice = input('> ').strip()
-        if choice in ('1', '2'):
+        if choice in ('1', '2', '4', '5', '6'):
             args.action = 'export'
             args.us = pick('Pokemon Stadium - USA v1.0')
             if choice == '1':
                 args.de = pick('Pokemon Stadium - Germany / Deutsch')
+            elif choice == '4':
+                args.fr = pick('Pokemon Stadium - France')
+            elif choice == '5':
+                args.es = pick('Pokemon Stadium - Spain')
+            elif choice == '6':
+                args.it = pick('Pokemon Stadium - Italy')
         elif choice == '3':
             args.action = 'build'
         else:
@@ -203,7 +219,7 @@ def main():
     if args.action == 'export':
         if not args.us:
             parser.error('export requires --us')
-        export(args.us, args.de, args.folder)
+        export(args.us, args.de, args.folder, fr=args.fr, es=args.es, it=args.it)
         print('chaiNNer: 01-04 nacheinander starten / run workflows 01-04, then choose 3.')
     else:
         build(args.folder)

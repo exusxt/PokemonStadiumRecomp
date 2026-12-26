@@ -51,6 +51,9 @@ import java.util.Map;
  */
 public class LauncherActivity extends Activity {
     private static final String TAG = "StadiumRecomp";
+    private static final String ITALIAN_MD5 = "a81321759af38beb30a40fdaca2ea22a";
+    private static final String FRENCH_MD5 = "0e85a098d0f0e8a7eb572a69612a6873";
+    private static final String SPANISH_MD5 = "d14a499bc4e324974eae3e42dec58625";
     private static final String GERMAN_MD5 = "24be2ccb0dea0755908c02bf67e22fe5";
     private static final String ROM_MD5 = "ed1378bc12115f71209a77844965ba50"; // Pokemon Stadium (US v1.0)
 
@@ -138,71 +141,71 @@ public class LauncherActivity extends Activity {
 
         TextView title = text("Stadium Recomp", 26, Color.WHITE, true);
         column.addView(title);
-        column.addView(text(tr("Version ", "Versión ", "Version ") + versionName(), 13, Color.rgb(150, 160, 185), false));
+        column.addView(text(tr("Version ", "Versión ", "Version ", "Version ", "Versione ") + versionName(), 13, Color.rgb(150, 160, 185), false));
         updateButton = button("", v -> startUpdate());
         updateButton.setVisibility(View.GONE);
         updateButton.setBackground(stateBackground(Color.rgb(40, 140, 70), Color.rgb(60, 180, 90)));
         column.addView(updateButton);
 
-        column.addView(header(tr("Game", "Juego", "Spiel")));
+        column.addView(header(tr("Game", "Juego", "Spiel", "Jeu", "Gioco")));
         romStatus = text("", 15, Color.rgb(200, 206, 222), false);
         column.addView(romStatus);
-        column.addView(button(tr("Choose Pokémon Stadium ROM (US v1.0)", "Elegir ROM de Pokémon Stadium (EE. UU. v1.0)", "Pokémon Stadium (US 1.0) auswählen"), v -> pick(PICK_ROM)));
+        column.addView(button(tr("Choose Pokémon Stadium ROM (US v1.0)", "Elegir ROM de Pokémon Stadium (EE. UU. v1.0)", "Pokémon Stadium (US 1.0) auswählen", "Choisir la ROM Pokémon Stadium (US v1.0)", "Scegli ROM di Pokémon Stadium (USA v1.0)"), v -> pick(PICK_ROM)));
 
         for (int p = 0; p < 2; p++) {
             final int player = p;
-            column.addView(header(tr("Transfer Pak – Player ", "Transfer Pak – Jugador ", "Transfer Pak – Spieler ") + (p + 1)));
+            column.addView(header(tr("Transfer Pak – Player ", "Transfer Pak – Jugador ", "Transfer Pak – Spieler ", "Transfer Pak – Joueur ", "Transfer Pak – Giocatore ") + (p + 1)));
             cartStatus[p] = text("", 15, Color.rgb(200, 206, 222), false);
             column.addView(cartStatus[p]);
             LinearLayout cartRow = row();
-            cartRow.addView(button(tr("Choose Game Boy ROM", "Elegir ROM de Game Boy", "Game-Boy-ROM auswählen"), v -> pick(PICK_CART + player)), weight());
-            cartRow.addView(button(tr("Remove cart", "Quitar cartucho", "Modul entfernen"), v -> removeCart(player)), weight());
+            cartRow.addView(button(tr("Choose Game Boy ROM", "Elegir ROM de Game Boy", "Game-Boy-ROM auswählen", "Choisir une ROM Game Boy", "Scegli ROM Game Boy"), v -> pick(PICK_CART + player)), weight());
+            cartRow.addView(button(tr("Remove cart", "Quitar cartucho", "Modul entfernen", "Retirer la cartouche", "Rimuovi cartuccia"), v -> removeCart(player)), weight());
             column.addView(cartRow);
             saveStatus[p] = text("", 15, Color.rgb(200, 206, 222), false);
             column.addView(saveStatus[p]);
-            column.addView(button(tr("Choose save (.sav)", "Elegir partida (.sav)", "Spielstand auswählen (.sav)"), v -> pick(PICK_SAVE + player)));
+            column.addView(button(tr("Choose save (.sav)", "Elegir partida (.sav)", "Spielstand auswählen (.sav)", "Choisir une sauvegarde (.sav)", "Scegli salvataggio (.sav)"), v -> pick(PICK_SAVE + player)));
         }
 
-        column.addView(header(tr("Language", "Idioma", "Sprache")));
-        column.addView(button(tr("Language: ", "Idioma: ", "Sprache: ") + languageName(cfg.get("language")), v -> cycleLanguage()));
+        column.addView(header(tr("Language", "Idioma", "Sprache", "Langue", "Lingua")));
+        column.addView(button(tr("Language: ", "Idioma: ", "Sprache: ", "Langue : ", "Lingua: ") + languageName(cfg.get("language")), v -> chooseLanguage()));
         langStatus = text("", 15, Color.rgb(200, 206, 222), false);
         column.addView(langStatus);
-        column.addView(button(tr("Choose the German, Spanish or French Pokémon Stadium ROM", "Elegir la ROM alemana, española o francesa de Pokémon Stadium", "Sprach-ROM auswählen (DE, ES, FR)"),
+        column.addView(button(tr("Choose the German, Spanish, French or Italian Pokémon Stadium ROM", "Elegir la ROM alemana, española, francesa o italiana de Pokémon Stadium", "Sprach-ROM auswählen (DE, ES, FR, IT)", "Choisir la ROM allemande, espagnole, française ou italienne de Pokémon Stadium", "Scegli ROM in italiano, tedesco, spagnolo o francese"),
                 v -> pick(PICK_LANG_ROM)));
 
-        column.addView(header(tr("Settings", "Ajustes", "Einstellungen")));
+        column.addView(header(tr("Settings", "Ajustes", "Einstellungen", "Paramètres", "Impostazioni")));
         column.addView(graphicsProfileButton());
-        column.addView(button(tr("Import HD textures (.htc)", "Importar texturas HD (.htc)", "HD-Texturen importieren (.htc)"),
+        column.addView(button(tr("Import HD textures (.htc)", "Importar texturas HD (.htc)", "HD-Texturen importieren (.htc)", "Importer des textures HD (.htc)", "Importa texture HD (.htc)"),
                 v -> pick(PICK_HTC)));
-        hdTextures = toggle(tr("HD textures", "Texturas HD", "HD-Texturen"),
+        hdTextures = toggle(tr("HD textures", "Texturas HD", "HD-Texturen", "Textures HD", "Texture HD"),
                 tr("Optional, independent of the graphics profile", "Opcional, independiente del perfil gráfico",
-                        "Optional, unabhängig vom Grafikprofil"),
+                        "Optional, unabhängig vom Grafikprofil", "Facultatif, indépendant du profil graphique", "Facoltative, indipendenti dal profilo grafico"),
                 new File(dir, HtcImport.FILE).isFile() && "on".equals(cfg.get("hd_textures")),
                 (b, on) -> cfg.put("hd_textures", on ? "on" : "off"));
         column.addView(hdTextures);
-        column.addView(toggle(tr("Widescreen battles (experimental)", "Combates en panorámico (experimental)", "Breitbildkämpfe (experimentell)"),
-                tr("Menus stay 4:3; a few battle effects may not fill the screen yet", "Los menús siguen en 4:3; algunos efectos aún no ocupan toda la pantalla", "Menüs bleiben im Format 4:3. Manche Kampfeffekte füllen das Bild noch nicht aus."),
+        column.addView(toggle(tr("Widescreen battles (experimental)", "Combates en panorámico (experimental)", "Breitbildkämpfe (experimentell)", "Combats en écran large (expérimental)", "Lotte in formato panoramico (sperimentale)"),
+                tr("Menus stay 4:3; a few battle effects may not fill the screen yet", "Los menús siguen en 4:3; algunos efectos aún no ocupan toda la pantalla", "Menüs bleiben im Format 4:3. Manche Kampfeffekte füllen das Bild noch nicht aus.", "Les menus restent en 4:3. Certains effets de combat ne couvrent pas tout l’écran.", "I menu restano in 4:3. Alcuni effetti di lotta potrebbero non coprire lo schermo."),
                 "widescreen".equals(cfg.get("aspect_ratio")),
                 (b, on) -> cfg.put("aspect_ratio", on ? "widescreen" : "original")));
-        column.addView(toggle(tr("60 fps (experimental)", "60 fps (experimental)", "60 FPS (experimentell)"),
-                tr("Adds in-between frames; brief glitches on fast motion", "Añade fotogramas intermedios; fallos breves en movimientos rápidos", "Erzeugt Zwischenbilder. Bei schnellen Bewegungen können kurz Bildfehler auftreten."),
+        column.addView(toggle(tr("60 fps (experimental)", "60 fps (experimental)", "60 FPS (experimentell)", "60 images/s (expérimental)", "60 fps (sperimentale)"),
+                tr("Adds in-between frames; brief glitches on fast motion", "Añade fotogramas intermedios; fallos breves en movimientos rápidos", "Erzeugt Zwischenbilder. Bei schnellen Bewegungen können kurz Bildfehler auftreten.", "Ajoute des images intermédiaires. De brefs défauts peuvent apparaître lors des mouvements rapides.", "Aggiunge fotogrammi intermedi. I movimenti rapidi possono causare brevi anomalie."),
                 "60".equals(cfg.get("framerate")),
                 (b, on) -> cfg.put("framerate", on ? "60" : "30")));
-        column.addView(toggle(tr("Battle panel (dual-screen devices)", "Panel de combate (dispositivos de doble pantalla)", "Kampfansicht auf dem zweiten Bildschirm"),
+        column.addView(toggle(tr("Battle panel (dual-screen devices)", "Panel de combate (dispositivos de doble pantalla)", "Kampfansicht auf dem zweiten Bildschirm", "Panneau de combat (appareils à deux écrans)", "Pannello di lotta (dispositivi a due schermi)"),
                 tr("Moves, team and tap controls on the second screen, e.g. the AYN Thor's bottom screen",
-                        "Movimientos, equipo y controles táctiles en la segunda pantalla, como la inferior de la AYN Thor", "Attacken, Team und Touch-Steuerung auf dem zweiten Bildschirm, etwa dem unteren Display des AYN Thor"),
+                        "Movimientos, equipo y controles táctiles en la segunda pantalla, como la inferior de la AYN Thor", "Attacken, Team und Touch-Steuerung auf dem zweiten Bildschirm, etwa dem unteren Display des AYN Thor", "Capacités, équipe et commandes tactiles sur le second écran, par exemple l’écran inférieur de l’AYN Thor", "Mosse, squadra e comandi tattili sul secondo schermo, ad esempio quello inferiore di AYN Thor"),
                 !"off".equals(cfg.get("bottom_screen")),
                 (b, on) -> cfg.put("bottom_screen", on ? "on" : "off")));
 
-        column.addView(toggle(tr("Check for updates", "Buscar actualizaciones", "Nach Updates suchen"),
-                tr("Looks for a newer build on GitHub when the launcher opens", "Busca una versión nueva en GitHub al abrir el lanzador", "Beim Start auf GitHub nach einer neueren Version suchen"),
+        column.addView(toggle(tr("Check for updates", "Buscar actualizaciones", "Nach Updates suchen", "Rechercher les mises à jour", "Cerca aggiornamenti"),
+                tr("Looks for a newer build on GitHub when the launcher opens", "Busca una versión nueva en GitHub al abrir el lanzador", "Beim Start auf GitHub nach einer neueren Version suchen", "Recherche une nouvelle version sur GitHub à l’ouverture du lanceur", "Cerca una nuova versione su GitHub all’apertura dell’app"),
                 !"off".equals(cfg.get("check_updates")),
                 (b, on) -> cfg.put("check_updates", on ? "on" : "off")));
 
-        column.addView(header(tr("Save backups", "Copias de seguridad", "Spielstände sichern")));
+        column.addView(header(tr("Save backups", "Copias de seguridad", "Spielstände sichern", "Copies de sauvegarde", "Copie di sicurezza")));
         backupStatus = text("", 15, Color.rgb(200, 206, 222), false);
         column.addView(backupStatus);
-        column.addView(button(tr("Choose backup folder", "Elegir carpeta de copias", "Sicherungsordner auswählen"), v -> chooseBackupFolder()));
+        column.addView(button(tr("Choose backup folder", "Elegir carpeta de copias", "Sicherungsordner auswählen", "Choisir le dossier de sauvegarde", "Scegli cartella di backup"), v -> chooseBackupFolder()));
         LinearLayout actions = row();
         saveNow = button(backupTitle(), v -> backupNow());
         restore = button(restoreTitle(), v -> chooseRestore());
@@ -216,7 +219,7 @@ public class LauncherActivity extends Activity {
         message.setPadding(0, dp(12), 0, 0);
         column.addView(message);
 
-        playButton = button(tr("Play", "Jugar", "Spielen"), v -> play());
+        playButton = button(tr("Play", "Jugar", "Spielen", "Jouer", "Gioca"), v -> play());
         playButton.setTextSize(TypedValue.COMPLEX_UNIT_SP, 22);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(64));
         lp.topMargin = dp(16);
@@ -224,24 +227,25 @@ public class LauncherActivity extends Activity {
         return scroll;
     }
 
-    private static String tr(String english, String spanish, String german) {
-        return Lang.tr(english, spanish, german);
+    private static String tr(String english, String spanish, String german, String french, String italian) {
+        return Lang.tr(english, spanish, german, french, italian);
     }
 
     private static String languageName(String code) {
         if ("es".equals(code)) return "Español";
         if ("de".equals(code)) return "Deutsch";
         if ("fr".equals(code)) return "Français";
+        if ("it".equals(code)) return "Italiano";
         return "English";
     }
 
     private Button graphicsProfileButton() {
-        String title = tr("Graphics profile", "Perfil gráfico", "Grafikprofil");
+        String title = tr("Graphics profile", "Perfil gráfico", "Grafikprofil", "Profil graphique", "Profilo grafico");
         String[] keys = {"vanilla", "vanilla_enhanced", "original", "enhanced"};
-        String noMsaa = tr("no MSAA", "sin MSAA", "ohne MSAA");
+        String noMsaa = tr("no MSAA", "sin MSAA", "ohne MSAA", "sans MSAA", "senza MSAA");
         String[] labels = {"Vanilla (1×, " + noMsaa + ")",
                 "Vanilla Enhanced (1×, 2× MSAA)",
-                tr("Standard", "Estándar", "Standard") + " (3×, " + noMsaa + ")",
+                tr("Standard", "Estándar", "Standard", "Standard", "Standard") + " (3×, " + noMsaa + ")",
                 "Enhanced (4×, 2× MSAA)"};
         java.util.List<String> profiles = java.util.Arrays.asList(keys);
         int standard = profiles.indexOf("original");
@@ -260,24 +264,31 @@ public class LauncherActivity extends Activity {
         });
     }
 
-    /** English -> Español -> Français -> Deutsch; rebuilds the screen in the new language. */
-    private void cycleLanguage() {
+    private void chooseLanguage() {
         if (busy) return;
-        String code = cfg.get("language");
-        String next = "es".equals(code) ? "fr" : "fr".equals(code) ? "de" : "de".equals(code) ? "en" : "es";
+        String[] codes = {"en", "es", "fr", "de", "it"};
+        String[] labels = new String[codes.length];
+        for (int i = 0; i < codes.length; ++i) labels[i] = languageName(codes[i]);
+        int selected = java.util.Arrays.asList(codes).indexOf(cfg.get("language"));
+        new android.app.AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog)
+                .setTitle(tr("Language", "Idioma", "Sprache", "Langue", "Lingua"))
+                .setSingleChoiceItems(labels, Math.max(0, selected), (dialog, index) -> {
+                    dialog.dismiss();
+                    setLanguage(codes[index]);
+                }).show();
+    }
+
+    private void setLanguage(String next) {
         cfg.put("language", next);
         String rom = cfg.get("language_rom_" + next);
-        if (rom != null) cfg.put("language_rom", rom);
-        else if (!"en".equals(next)) cfg.remove("language_rom");
+        if (rom != null && new File(dir, rom).isFile()) cfg.put("language_rom", rom);
+        else cfg.remove("language_rom");
         Lang.set(next);
         writeConfig();
         setContentView(buildUi());
         refresh();
         // The game text needs that version's ROM: ask for it straight away.
         if (!"en".equals(next) && cfg.get("language_rom") == null) {
-            say("de".equals(next) ? "Wähle deine deutsche ROM von Pokémon Stadium."
-                    : "es".equals(next) ? tr("Choose your Spanish Pokémon Stadium ROM.", "Elige tu ROM española de Pokémon Stadium.", "Wähle die spanische ROM von Pokémon Stadium.")
-                    : tr("Choose your French Pokémon Stadium ROM.", "Elige tu ROM francesa de Pokémon Stadium.", "Wähle die französische ROM von Pokémon Stadium."));
             pick(PICK_LANG_ROM);
         }
     }
@@ -397,19 +408,19 @@ public class LauncherActivity extends Activity {
     private void refresh() {
         hdTextures.setEnabled(!busy && new File(dir, HtcImport.FILE).isFile());
         File rom = romFile();
-        romStatus.setText(rom != null ? tr("ROM: ready", "ROM: lista", "ROM bereit") : tr("ROM: not chosen yet", "ROM: sin elegir", "Noch keine ROM ausgewählt"));
+        romStatus.setText(rom != null ? tr("ROM: ready", "ROM: lista", "ROM bereit", "ROM prête", "ROM pronta") : tr("ROM: not chosen yet", "ROM: sin elegir", "Noch keine ROM ausgewählt", "Aucune ROM sélectionnée", "Nessuna ROM selezionata"));
         for (int p = 0; p < 2; p++) {
             String c = cfg.get("p" + (p + 1) + "_rom");
             String s = cfg.get("p" + (p + 1) + "_save");
-            cartStatus[p].setText(tr("Cart: ", "Cartucho: ", "Modul: ") + (c != null && !c.isEmpty() && new File(dir, c).exists() ? new File(c).getName() : tr("none", "ninguno", "keins")));
+            cartStatus[p].setText(tr("Cart: ", "Cartucho: ", "Modul: ", "Cartouche : ", "Cartuccia: ") + (c != null && !c.isEmpty() && new File(dir, c).exists() ? new File(c).getName() : tr("none", "ninguno", "keins", "aucune", "nessuna")));
             String linked = cfg.get("p" + (p + 1) + "_save_uri");
             boolean hasSave = s != null && !s.isEmpty() && new File(dir, s).exists();
-            saveStatus[p].setText(tr("Save: ", "Partida: ", "Spielstand: ") + (!hasSave ? tr("none", "ninguna", "keiner")
+            saveStatus[p].setText(tr("Save: ", "Partida: ", "Spielstand: ", "Sauvegarde : ", "Salvataggio: ") + (!hasSave ? tr("none", "ninguna", "keiner", "aucune", "nessuna")
                     : new File(s).getName() + (linked != null && !linked.isEmpty()
                             ? tr("  (linked: Stadium's changes are saved straight to your file)",
-                                 "  (vinculada: los cambios de Stadium se guardan directamente en tu archivo)", "  (verknüpft – Stadium speichert direkt in deiner Datei)")
+                                 "  (vinculada: los cambios de Stadium se guardan directamente en tu archivo)", "  (verknüpft – Stadium speichert direkt in deiner Datei)", "  (liée, les modifications sont enregistrées directement dans votre fichier)", "  (collegato, Stadium salva le modifiche direttamente nel file)")
                             : tr("  (not linked: choose it again to save changes to your own file)",
-                                 "  (sin vincular: elígela otra vez para guardar los cambios en tu propio archivo)", "  (nicht verknüpft – erneut auswählen, um in deiner Datei zu speichern)"))));
+                                 "  (sin vincular: elígela otra vez para guardar los cambios en tu propio archivo)", "  (nicht verknüpft – erneut auswählen, um in deiner Datei zu speichern)", "  (non liée, sélectionnez-la à nouveau pour enregistrer les modifications dans votre fichier)", "  (non collegato, selezionalo di nuovo per salvare le modifiche nel tuo file)"))));
         }
         playButton.setEnabled(rom != null && !busy);
         playButton.setAlpha(playButton.isEnabled() ? 1f : 0.5f);
@@ -420,15 +431,15 @@ public class LauncherActivity extends Activity {
         restore.setAlpha(saveNow.getAlpha());
         backupStatus.setText(tree == null || tree.isEmpty()
                 ? tr("Not set. Saves live in the app folder, which Android deletes if the app is uninstalled.",
-                     "Sin elegir. Las partidas están en la carpeta de la app, que Android borra si desinstalas la app.", "Kein Ordner ausgewählt. Android löscht die Spielstände im App-Ordner bei der Deinstallation.")
-                : tr("Auto-backup on launch and Play — ", "Copia al abrir y jugar — ", "Automatisch beim Öffnen und vor dem Spielen — ") + Uri.decode(Uri.parse(tree).getLastPathSegment()) + "/StadiumRecomp");
+                     "Sin elegir. Las partidas están en la carpeta de la app, que Android borra si desinstalas la app.", "Kein Ordner ausgewählt. Android löscht die Spielstände im App-Ordner bei der Deinstallation.", "Aucun dossier choisi. Android supprimera les sauvegardes de l’application si vous la désinstallez.", "Nessuna cartella selezionata. Se disinstalli l’app, Android elimina i salvataggi nella cartella dell’app.")
+                : tr("Auto-backup on launch and Play — ", "Copia al abrir y jugar — ", "Automatisch beim Öffnen und vor dem Spielen — ", "Copie automatique à l’ouverture et avant de jouer — ", "Backup automatico all’apertura e prima di giocare — ") + Uri.decode(Uri.parse(tree).getLastPathSegment()) + "/StadiumRecomp");
         String langRom = cfg.get("language_rom");
-        boolean other = "de".equals(cfg.get("language")) || "es".equals(cfg.get("language")) || "fr".equals(cfg.get("language"));
+        boolean other = !"English".equals(languageName(cfg.get("language")));
         boolean haveLangRom = langRom != null && !langRom.isEmpty() && new File(dir, langRom).exists();
-        langStatus.setText(!other ? tr("Game text: English (from your US ROM)", "Texto del juego: inglés (de tu ROM de EE. UU.)", "Spieltext auf Englisch (US-ROM)")
-                : haveLangRom ? tr("Game text from: ", "Texto del juego de: ", "Spieltext aus: ") + langRom
-                : tr("Choose your German, Spanish or French Pokémon Stadium ROM below; until then the game is in English.",
-                     "Elige abajo tu ROM alemana, española o francesa de Pokémon Stadium; hasta entonces el juego estará en inglés.", "Wähle unten die deutsche, spanische oder französische ROM. Bis dahin bleibt der Spieltext englisch."));
+        langStatus.setText(!other ? tr("Game text: English (from your US ROM)", "Texto del juego: inglés (de tu ROM de EE. UU.)", "Spieltext auf Englisch (US-ROM)", "Texte en anglais (ROM américaine)", "Testo in inglese (ROM USA)")
+                : haveLangRom ? tr("Language ROM: ", "ROM de idioma: ", "Sprach-ROM: ", "ROM de langue : ", "ROM di lingua: ") + langRom
+                : tr("Choose your German, Spanish, French or Italian Pokémon Stadium ROM below. Until then the game is in English.",
+                     "Elige abajo tu ROM alemana, española, francesa o italiana de Pokémon Stadium; hasta entonces el juego estará en inglés.", "Wähle unten die deutsche, spanische, französische oder italienische ROM. Bis dahin bleibt der Spieltext englisch.", "Choisissez la ROM allemande, espagnole, française ou italienne ci-dessous. En attendant, le jeu reste en anglais.", "Scegli una ROM italiana, tedesca, spagnola o francese. Fino ad allora il gioco sarà in inglese."));
     }
 
     private void say(String s) {
@@ -468,7 +479,7 @@ public class LauncherActivity extends Activity {
             return true;
         } catch (IOException e) {
             temp.delete();
-            say(tr("Couldn't save settings: ", "No se pudieron guardar los ajustes: ", "Einstellungen konnten nicht gespeichert werden: ") + e.getMessage());
+            say(tr("Couldn't save settings: ", "No se pudieron guardar los ajustes: ", "Einstellungen konnten nicht gespeichert werden: ", "Impossible d’enregistrer les paramètres : ", "Impossibile salvare le impostazioni: ") + e.getMessage());
             return false;
         }
     }
@@ -477,7 +488,7 @@ public class LauncherActivity extends Activity {
         if (busy || romFile() == null || !writeConfig()) return;
         busy = true;
         refresh();
-        progress(tr("Syncing your saves…", "Sincronizando tus partidas…", "Spielstände werden synchronisiert…"), -1);
+        progress(tr("Syncing your saves…", "Sincronizando tus partidas…", "Spielstände werden synchronisiert…", "Synchronisation des sauvegardes…", "Sincronizzazione dei salvataggi…"), -1);
         Map<String,String> snapshot = new LinkedHashMap<>(cfg);
         new Thread(() -> {
             // Pull in changes made to the players' own save files since last time
@@ -490,7 +501,7 @@ public class LauncherActivity extends Activity {
                 if (!warnings.isEmpty()) {
                     new android.app.AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog)
                             .setMessage(android.text.TextUtils.join("\n\n", warnings))
-                            .setPositiveButton(tr("Play", "Jugar", "Spielen"), (d, w) -> startGame())
+                            .setPositiveButton(tr("Play", "Jugar", "Spielen", "Jouer", "Gioca"), (d, w) -> startGame())
                             .setCancelable(false)
                             .show();
                 } else {
@@ -528,7 +539,7 @@ public class LauncherActivity extends Activity {
         writeConfig();
         refresh();
         say(tr("Player " + (player + 1) + "'s Transfer Pak is empty (the files stay in the carts folder).",
-                "El Transfer Pak del jugador " + (player + 1) + " está vacío (los archivos siguen en la carpeta carts).", "Das Transfer Pak von Spieler " + (player + 1) + " ist leer. Die Dateien bleiben im Ordner carts."));
+                "El Transfer Pak del jugador " + (player + 1) + " está vacío (los archivos siguen en la carpeta carts).", "Das Transfer Pak von Spieler " + (player + 1) + " ist leer. Die Dateien bleiben im Ordner carts.", "Le Transfer Pak du joueur " + (player + 1) + " est vide. Les fichiers restent dans le dossier carts.", "Il Transfer Pak del giocatore " + (player + 1) + " è vuoto. I file restano nella cartella carts."));
     }
 
     @Override
@@ -542,7 +553,7 @@ public class LauncherActivity extends Activity {
                         Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
             } catch (SecurityException e) {
                 backupResult.setText(tr("Choose a writable folder.", "Elige una carpeta con permiso de escritura.",
-                        "Bitte einen beschreibbaren Ordner wählen."));
+                        "Bitte einen beschreibbaren Ordner wählen.", "Choisissez un dossier accessible en écriture.", "Scegli una cartella con accesso in scrittura."));
                 return;
             }
             String previous = cfg.put("backup_tree", uri.toString());
@@ -553,12 +564,12 @@ public class LauncherActivity extends Activity {
             }
             refresh();
             backupResult.setText(tr("Folder selected. Back up or restore now.", "Carpeta elegida. Puedes guardar o restaurar.",
-                    "Ordner ausgewählt. Jetzt sichern oder wiederherstellen."));
+                    "Ordner ausgewählt. Jetzt sichern oder wiederherstellen.", "Dossier sélectionné. Vous pouvez créer ou restaurer une copie.", "Cartella selezionata. Ora puoi creare o ripristinare un backup."));
             return;
         }
         busy = true;
         refresh();
-        progress(tr("Copying the file…", "Copiando el archivo…", "Datei wird kopiert…"), -1);
+        progress(tr("Copying the file…", "Copiando el archivo…", "Datei wird kopiert…", "Copie du fichier…", "Copia del file…"), -1);
         new Thread(() -> {
             try {
                 if (request == PICK_ROM) importRom(uri);
@@ -567,7 +578,7 @@ public class LauncherActivity extends Activity {
                         if (input == null) throw new IOException("HTC");
                         int count = HtcImport.install(input, dir);
                         ui.post(() -> hdTextures.setChecked(true));
-                        say(count + tr(" HD textures imported", " texturas HD importadas", " HD-Texturen importiert"));
+                        say(count + tr(" HD textures imported", " texturas HD importadas", " HD-Texturen importiert", " textures HD importées", " texture HD importate"));
                     }
                 }
                 else if (request == PICK_LANG_ROM) importLangRom(uri);
@@ -575,7 +586,7 @@ public class LauncherActivity extends Activity {
                 else if (request >= PICK_CART) importCart(request - PICK_CART, uri);
             } catch (Exception e) {
                 Log.w(TAG, "file operation failed", e);
-                say(tr("That didn't work: ", "No ha funcionado: ", "Fehler: ") + e.getMessage());
+                say(tr("That didn't work: ", "No ha funcionado: ", "Fehler: ", "Échec de l’opération : ", "Operazione non riuscita: ") + e.getMessage());
             }
             progressDone();
             ui.post(() -> {
@@ -600,7 +611,7 @@ public class LauncherActivity extends Activity {
 
     private byte[] readAll(Uri uri) throws IOException {
         try (InputStream in = getContentResolver().openInputStream(uri)) {
-            if (in == null) throw new IOException(tr("can't open the file", "no se puede abrir el archivo", "Datei lässt sich nicht öffnen"));
+            if (in == null) throw new IOException(tr("can't open the file", "no se puede abrir el archivo", "Datei lässt sich nicht öffnen", "impossible d’ouvrir le fichier", "impossibile aprire il file"));
             java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
             byte[] buf = new byte[1 << 16];
             int n;
@@ -611,14 +622,14 @@ public class LauncherActivity extends Activity {
 
     /** Copies the ROM in as baserom.z64, fixing .n64/.v64 byte order, and checks it's US v1.0. */
     private void importRom(Uri uri) throws Exception {
-        progress(tr("Checking the ROM…", "Comprobando la ROM…", "ROM wird geprüft…"), -1);
+        progress(tr("Checking the ROM…", "Comprobando la ROM…", "ROM wird geprüft…", "Vérification de la ROM…", "Verifica della ROM…"), -1);
         byte[] rom = readAll(uri);
-        if (rom.length < 0x1000) throw new IOException(tr("that file is too small to be an N64 ROM", "ese archivo es demasiado pequeño para ser una ROM de N64", "Datei ist zu klein für eine N64-ROM"));
+        if (rom.length < 0x1000) throw new IOException(tr("that file is too small to be an N64 ROM", "ese archivo es demasiado pequeño para ser una ROM de N64", "Datei ist zu klein für eine N64-ROM", "fichier trop petit pour une ROM N64", "file troppo piccolo per una ROM N64"));
         toZ64(rom);
         String md5 = hex(MessageDigest.getInstance("MD5").digest(rom));
         if (!ROM_MD5.equals(md5)) {
-            throw new IOException(tr("this isn't Pokémon Stadium (US v1.0). Its MD5 is ", "no es Pokémon Stadium (EE. UU. v1.0). Su MD5 es ", "Pokémon Stadium (US 1.0) erforderlich. MD5 der Datei: ")
-                    + md5 + tr(", expected ", ", se esperaba ", ", erwartet: ") + ROM_MD5);
+            throw new IOException(tr("this isn't Pokémon Stadium (US v1.0). Its MD5 is ", "no es Pokémon Stadium (EE. UU. v1.0). Su MD5 es ", "Pokémon Stadium (US 1.0) erforderlich. MD5 der Datei: ", "ce fichier ne correspond pas à Pokémon Stadium (US v1.0). MD5 obtenu : ", "il file non è Pokémon Stadium (USA v1.0). MD5 rilevato: ")
+                    + md5 + tr(", expected ", ", se esperaba ", ", erwartet: ", ", valeur attendue : ", ", previsto ") + ROM_MD5);
         }
         File out = new File(dir, "baserom.z64");
         try (OutputStream o = new FileOutputStream(out)) {
@@ -627,7 +638,7 @@ public class LauncherActivity extends Activity {
         try (PrintWriter w = new PrintWriter(new FileOutputStream(new File(dir, "rom.cfg")))) {
             w.println(out.getAbsolutePath());
         }
-        say(tr("ROM ready.", "ROM lista.", "ROM bereit."));
+        say(tr("ROM ready.", "ROM lista.", "ROM bereit.", "ROM prête.", "ROM pronta."));
     }
 
     /** Fixes .n64/.v64 byte order in place so the ROM reads as .z64. */
@@ -644,24 +655,31 @@ public class LauncherActivity extends Activity {
     }
 
     /**
-     * Copies in the German, Spanish or French Pokémon Stadium the game takes its text from
+     * Copies in the German, Spanish, French or Italian Pokémon Stadium the game takes its text from
      * (language.cpp), and switches the language to match it. Game code NPOS = Spain,
-     * NPOF = France, NPOD = Germany.
+     * NPOF = France, NPOD = Germany, NPOI = Italy.
      */
     private void importLangRom(Uri uri) throws Exception {
-        progress(tr("Checking the ROM…", "Comprobando la ROM…", "ROM wird geprüft…"), -1);
+        progress(tr("Checking the ROM…", "Comprobando la ROM…", "ROM wird geprüft…", "Vérification de la ROM…", "Verifica della ROM…"), -1);
         byte[] rom = readAll(uri);
-        if (rom.length < 0x1000) throw new IOException(tr("that file is too small to be an N64 ROM", "ese archivo es demasiado pequeño para ser una ROM de N64", "Datei ist zu klein für eine N64-ROM"));
+        if (rom.length < 0x1000) throw new IOException(tr("that file is too small to be an N64 ROM", "ese archivo es demasiado pequeño para ser una ROM de N64", "Datei ist zu klein für eine N64-ROM", "fichier trop petit pour une ROM N64", "file troppo piccolo per una ROM N64"));
         toZ64(rom);
         String code = new String(rom, 0x3B, 4, "US-ASCII");
-        String lang = "NPOS".equals(code) ? "es" : "NPOF".equals(code) ? "fr" : "NPOD".equals(code) ? "de" : null;
-        if ("de".equals(lang) && !GERMAN_MD5.equals(hex(MessageDigest.getInstance("MD5").digest(rom)))) {
-            throw new IOException(tr("German ROM checksum mismatch.", "La suma de la ROM alemana no coincide.",
-                    "Die Prüfsumme der deutschen ROM stimmt nicht."));
+        String lang, expected;
+        switch (code) {
+            case "NPOD": lang = "de"; expected = GERMAN_MD5; break;
+            case "NPOF": lang = "fr"; expected = FRENCH_MD5; break;
+            case "NPOS": lang = "es"; expected = SPANISH_MD5; break;
+            case "NPOI": lang = "it"; expected = ITALIAN_MD5; break;
+            default:
+                throw new IOException(tr("Unsupported Stadium language ROM", "ROM de idioma no compatible",
+                        "Sprach-ROM nicht unterstützt", "ROM de langue non prise en charge",
+                        "ROM di lingua non supportata") + " (" + code.trim() + ")");
         }
-        if (lang == null) {
-            throw new IOException(tr("this isn't the German, Spanish or French Pokémon Stadium (game code " + code.trim() + ")",
-                    "no es el Pokémon Stadium alemán, español ni francés (código " + code.trim() + ")", "Keine deutsche, spanische oder französische Stadium-ROM (Kennung " + code.trim() + ")."));
+        if (!expected.equals(hex(MessageDigest.getInstance("MD5").digest(rom)))) {
+            throw new IOException(tr("Language ROM checksum mismatch.", "La suma de la ROM no coincide.",
+                    "Die Prüfsumme der Sprach-ROM stimmt nicht.", "La somme de contrôle de la ROM ne correspond pas.",
+                    "La somma di controllo della ROM non corrisponde."));
         }
         String name = "stadium_" + lang + ".z64";
         try (OutputStream o = new FileOutputStream(new File(dir, name))) {
@@ -675,14 +693,13 @@ public class LauncherActivity extends Activity {
             setContentView(buildUi());
             refresh();
         });
-        say("de".equals(lang) ? "Deutsche ROM bereit. Spieltext auf Deutsch."
-                : "es".equals(lang) ? tr("Spanish ROM ready: the game text will be in Spanish.", "ROM española lista: el texto del juego estará en español.", "Spanische ROM bereit. Spieltext auf Spanisch.")
-                : tr("French ROM ready: the game text will be in French.", "ROM francesa lista: el texto del juego estará en francés.", "Französische ROM bereit. Spieltext auf Französisch."));
+        say(tr("Language ROM ready", "ROM de idioma lista", "Sprach-ROM bereit",
+                "ROM de langue prête", "ROM di lingua pronta") + " — " + languageName(lang));
     }
 
     private void importCart(int player, Uri uri) throws Exception {
         byte[] gb = readAll(uri);
-        if (gb.length < 0x150) throw new IOException(tr("that file is too small to be a Game Boy ROM", "ese archivo es demasiado pequeño para ser una ROM de Game Boy", "Datei ist zu klein für eine Game-Boy-ROM"));
+        if (gb.length < 0x150) throw new IOException(tr("that file is too small to be a Game Boy ROM", "ese archivo es demasiado pequeño para ser una ROM de Game Boy", "Datei ist zu klein für eine Game-Boy-ROM", "fichier trop petit pour une ROM Game Boy", "file troppo piccolo per una ROM Game Boy"));
         String title = new String(gb, 0x134, 16, "US-ASCII").replace('\0', ' ').trim();
         File carts = new File(dir, "carts");
         carts.mkdirs();
@@ -692,7 +709,7 @@ public class LauncherActivity extends Activity {
         }
         cfg.put("p" + (player + 1) + "_rom", "carts/" + name);
         say(tr("Player " + (player + 1) + " cart: " + title + ". Choose its save next (or play with an empty one).",
-                "Cartucho del jugador " + (player + 1) + ": " + title + ". Ahora elige su partida (o juega con una vacía).", "Modul von Spieler " + (player + 1) + ": " + title + ". Wähle einen Spielstand oder beginne ein neues Spiel."));
+                "Cartucho del jugador " + (player + 1) + ": " + title + ". Ahora elige su partida (o juega con una vacía).", "Modul von Spieler " + (player + 1) + ": " + title + ". Wähle einen Spielstand oder beginne ein neues Spiel.", "Cartouche du joueur " + (player + 1) + " : " + title + ". Choisissez une sauvegarde ou jouez avec une sauvegarde vierge.", "Cartuccia del giocatore " + (player + 1) + ": " + title + ". Scegli un salvataggio o inizia con uno vuoto."));
     }
 
     /**
@@ -727,13 +744,13 @@ public class LauncherActivity extends Activity {
             cfg.put("p" + (player + 1) + "_save_uri", uri.toString());
             SaveSync.markInSync(dir, player + 1, sav);
             say(tr("Player " + (player + 1) + " save linked: " + name + ". Changes in Stadium are saved straight to it.",
-                    "Partida del jugador " + (player + 1) + " vinculada: " + name + ". Los cambios en Stadium se guardan directamente en ella.", "Spieler " + (player + 1) + ": " + name + " verknüpft. Stadium speichert direkt in dieser Datei."));
+                    "Partida del jugador " + (player + 1) + " vinculada: " + name + ". Los cambios en Stadium se guardan directamente en ella.", "Spieler " + (player + 1) + ": " + name + " verknüpft. Stadium speichert direkt in dieser Datei.", "Sauvegarde liée au joueur " + (player + 1) + " : " + name + ". Stadium y enregistre directement les modifications.", "Salvataggio collegato al giocatore " + (player + 1) + ": " + name + ". Stadium salva le modifiche direttamente nel file."));
         } else {
             cfg.remove("p" + (player + 1) + "_save_uri");
             say(tr("Player " + (player + 1) + " save: " + name + ". That location doesn't allow writing, so changes stay in "
                     + "Stadium's copy. Move the save to a folder like Documents and choose it again.",
                     "Partida del jugador " + (player + 1) + ": " + name + ". Esa ubicación no permite escribir, así que los cambios se "
-                    + "quedan en la copia de Stadium. Mueve la partida a una carpeta como Documentos y elígela otra vez.", "Spieler " + (player + 1) + ": " + name + " ist schreibgeschützt. Änderungen bleiben in der App. Verschiebe die Datei in den Dokumente-Ordner und wähle sie erneut aus."));
+                    + "quedan en la copia de Stadium. Mueve la partida a una carpeta como Documentos y elígela otra vez.", "Spieler " + (player + 1) + ": " + name + " ist schreibgeschützt. Änderungen bleiben in der App. Verschiebe die Datei in den Dokumente-Ordner und wähle sie erneut aus.", "Sauvegarde du joueur " + (player + 1) + " : " + name + ". Écriture impossible à cet emplacement. Les modifications restent dans la copie de Stadium. Déplacez le fichier dans Documents et sélectionnez-le à nouveau.", "Salvataggio del giocatore " + (player + 1) + ": " + name + ". Non è possibile scrivere in questa posizione. Le modifiche restano nella copia di Stadium. Sposta il file in Documenti e selezionalo di nuovo."));
         }
     }
 
@@ -760,8 +777,8 @@ public class LauncherActivity extends Activity {
         if (!busy) startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE), PICK_BACKUP_DIR);
     }
 
-    private String backupTitle() { return tr("Back up now", "Guardar copia", "Jetzt sichern"); }
-    private String restoreTitle() { return tr("Restore", "Restaurar", "Wiederherstellen"); }
+    private String backupTitle() { return tr("Back up now", "Guardar copia", "Jetzt sichern", "Sauvegarder", "Esegui backup"); }
+    private String restoreTitle() { return tr("Restore", "Restaurar", "Wiederherstellen", "Restaurer", "Ripristina"); }
 
     private void automaticBackup() {
         Map<String,String> snapshot = new LinkedHashMap<>(cfg);
@@ -792,16 +809,16 @@ public class LauncherActivity extends Activity {
                     }
                 }
                 if (failed) {
-                    result.insert(0, tr("Backup incomplete", "Copia incompleta", "Sicherung unvollständig"));
+                    result.insert(0, tr("Backup incomplete", "Copia incompleta", "Sicherung unvollständig", "Copie incomplète", "Backup incompleto"));
                 } else if (result.length() == 0) {
-                    result.append(tr("No local saves yet.", "Todavía no hay partidas locales.", "Noch keine lokalen Spielstände."));
+                    result.append(tr("No local saves yet.", "Todavía no hay partidas locales.", "Noch keine lokalen Spielstände.", "Aucune sauvegarde locale.", "Nessun salvataggio locale."));
                 } else {
                     String now = new java.text.SimpleDateFormat("HH:mm:ss", Locale.getDefault()).format(new java.util.Date());
-                    result.insert(0, tr("Verified at ", "Verificado a las ", "Geprüft um ") + now);
+                    result.insert(0, tr("Verified at ", "Verificado a las ", "Geprüft um ", "Vérifié à ", "Verificato alle ") + now);
                 }
             } catch (Exception e) {
                 Log.w(TAG, "save backup failed", e);
-                result.insert(0, tr("Backup failed — ", "Error de copia — ", "Sicherung fehlgeschlagen — ") + e.getMessage());
+                result.insert(0, tr("Backup failed — ", "Error de copia — ", "Sicherung fehlgeschlagen — ", "Échec de la copie — ", "Backup non riuscito — ") + e.getMessage());
             }
             ui.post(() -> {
                 if (tree.equals(cfg.get("backup_tree"))) backupResult.setText(result.toString());
@@ -822,7 +839,7 @@ public class LauncherActivity extends Activity {
                 synchronized (BACKUP_LOCK) { done = job.run(); }
             } catch (Exception e) {
                 Log.w(TAG, title, e);
-                done = () -> backupResult.setText(title + tr(" failed — ", " falló — ", " fehlgeschlagen — ") + e.getMessage());
+                done = () -> backupResult.setText(title + tr(" failed — ", " falló — ", " fehlgeschlagen — ", " a échoué — ", " non riuscito — ") + e.getMessage());
             }
             Runnable callback = done;
             progressDone();
@@ -852,7 +869,7 @@ public class LauncherActivity extends Activity {
             return () -> {
                 if (backups.entries.isEmpty()) {
                     backupResult.setText(tr("No backups in this folder.", "No hay copias en esta carpeta.",
-                            "Keine Sicherungen in diesem Ordner."));
+                            "Keine Sicherungen in diesem Ordner.", "Aucune copie dans ce dossier.", "Nessun backup in questa cartella."));
                     return;
                 }
                 String[] items = new String[backups.entries.size()];
@@ -861,7 +878,7 @@ public class LauncherActivity extends Activity {
                     SaveBackups.Entry entry = backups.entries.get(index);
                     if (entry.stadium()) confirmRestore(backups, entry, 0);
                     else backupDialog().setTitle(entry.name).setItems(new String[]{
-                            tr("Player 1", "Jugador 1", "Spieler 1"), tr("Player 2", "Jugador 2", "Spieler 2")},
+                            tr("Player 1", "Jugador 1", "Spieler 1", "Joueur 1", "Giocatore 1"), tr("Player 2", "Jugador 2", "Spieler 2", "Joueur 2", "Giocatore 2")},
                             (d, p) -> confirmRestore(backups, entry, p + 1)).show();
                 }).show();
             };
@@ -869,16 +886,16 @@ public class LauncherActivity extends Activity {
     }
 
     private void confirmRestore(SaveBackups backups, SaveBackups.Entry entry, int player) {
-        String target = player == 0 ? "Pokémon Stadium" : tr("Player ", "Jugador ", "Spieler ") + player;
+        String target = player == 0 ? "Pokémon Stadium" : tr("Player ", "Jugador ", "Spieler ", "Joueur ", "Giocatore ") + player;
         String note = player == 0
                 ? tr("Replace the Stadium save? The current save will be backed up first.",
                      "¿Reemplazar la partida de Stadium? Se guardará una copia de la actual.",
-                     "Stadium-Spielstand ersetzen? Der aktuelle Stand wird vorher gesichert.")
+                     "Stadium-Spielstand ersetzen? Der aktuelle Stand wird vorher gesichert.", "Remplacer la sauvegarde de Stadium ? Une copie de la sauvegarde actuelle sera créée au préalable.", "Sostituire il salvataggio di Stadium? Prima verrà creata una copia di sicurezza del salvataggio attuale.")
                 : tr("Use a separate local copy for this player? This removes the current save link. The original file stays unchanged.",
                      "¿Usar una copia local para este jugador? Se eliminará el vínculo actual sin modificar el original.",
-                     "Eine separate lokale Kopie für diesen Spieler verwenden? Die bisherige Verknüpfung wird gelöst. Die Originaldatei bleibt unverändert.");
+                     "Eine separate lokale Kopie für diesen Spieler verwenden? Die bisherige Verknüpfung wird gelöst. Die Originaldatei bleibt unverändert.", "Utiliser une copie locale distincte pour ce joueur ? Le lien actuel sera supprimé. Le fichier d’origine restera intact.", "Usare una copia locale separata per questo giocatore? Il collegamento attuale verrà rimosso. Il file originale resterà invariato.");
         if (entry.hash == null) note += "\n\n" + tr("Older backup without a checksum.",
-                "Copia antigua sin suma de verificación.", "Ältere Sicherung ohne Prüfsumme.");
+                "Copia antigua sin suma de verificación.", "Ältere Sicherung ohne Prüfsumme.", "Ancienne copie sans somme de contrôle.", "Vecchio backup senza somma di controllo.");
         backupDialog().setTitle(restoreTitle() + " — " + target)
                 .setMessage(entry.label() + "\n\n" + note)
                 .setPositiveButton(restoreTitle(), (d, w) -> restoreSave(backups, entry, player)).show();
@@ -900,12 +917,12 @@ public class LauncherActivity extends Activity {
                         cfg.clear();
                         cfg.putAll(before);
                         temp.delete();
-                        backupResult.setText(tr("Restore failed", "Error de restauración", "Wiederherstellung fehlgeschlagen"));
+                        backupResult.setText(tr("Restore failed", "Error de restauración", "Wiederherstellung fehlgeschlagen", "Échec de la restauration", "Ripristino non riuscito"));
                         return;
                     }
                     refresh();
                 }
-                backupResult.setText(tr("Restored — ", "Restaurado — ", "Wiederhergestellt — ") + entry.label());
+                backupResult.setText(tr("Restored — ", "Restaurado — ", "Wiederhergestellt — ", "Sauvegarde restaurée — ", "Ripristinato — ") + entry.label());
             };
         });
     }
@@ -998,7 +1015,7 @@ public class LauncherActivity extends Activity {
                 ui.post(() -> {
                     updateUrl = u;
                     updateName = n;
-                    updateButton.setText(tr("Update available: ", "Actualización disponible: ", "Update verfügbar: ") + n + tr(" (download and install)", " (descargar e instalar)", " (herunterladen und installieren)"));
+                    updateButton.setText(tr("Update available: ", "Actualización disponible: ", "Update verfügbar: ", "Mise à jour disponible : ", "Aggiornamento disponibile: ") + n + tr(" (download and install)", " (descargar e instalar)", " (herunterladen und installieren)", " (télécharger et installer)", " (scarica e installa)"));
                     updateButton.setVisibility(View.VISIBLE);
                 });
             }
@@ -1012,7 +1029,7 @@ public class LauncherActivity extends Activity {
         if (busy || updateUrl == null) return;
         busy = true;
         refresh();
-        progress(tr("Connecting to GitHub…", "Conectando con GitHub…", "Verbindung zu GitHub…"), -1);
+        progress(tr("Connecting to GitHub…", "Conectando con GitHub…", "Verbindung zu GitHub…", "Connexion à GitHub…", "Connessione a GitHub…"), -1);
         new Thread(() -> {
             File apk = new File(getExternalCacheDir(), "update.apk");
             try {
@@ -1030,12 +1047,12 @@ public class LauncherActivity extends Activity {
                         int percent = total > 0 ? (int) (done * 100 / total) : -1;
                         if (percent != shownPercent || total <= 0 && (done & ((4 << 20) - 1)) < n) {
                             shownPercent = percent;
-                            progress(String.format(Locale.US, tr("Downloading %s\n%d of %s MB", "Descargando %s\n%d de %s MB", "Download von %s\n%d von %s MB"), updateName, done >> 20,
+                            progress(String.format(Locale.US, tr("Downloading %s\n%d of %s MB", "Descargando %s\n%d de %s MB", "Download von %s\n%d von %s MB", "Téléchargement de %s\n%d sur %s Mo", "Download di %s\n%d di %s MB"), updateName, done >> 20,
                                     total > 0 ? String.valueOf(total >> 20) : "?"), percent);
                         }
                     }
                 }
-                progress(tr("Preparing the update…", "Preparando la actualización…", "Update wird vorbereitet…"), 0);
+                progress(tr("Preparing the update…", "Preparando la actualización…", "Update wird vorbereitet…", "Préparation de la mise à jour…", "Preparazione dell’aggiornamento…"), 0);
                 android.content.pm.PackageInstaller installer = getPackageManager().getPackageInstaller();
                 android.content.pm.PackageInstaller.SessionParams params = new android.content.pm.PackageInstaller.SessionParams(
                         android.content.pm.PackageInstaller.SessionParams.MODE_FULL_INSTALL);
@@ -1052,14 +1069,14 @@ public class LauncherActivity extends Activity {
                             int percent = (int) (done * 100 / Math.max(1, apk.length()));
                             if (percent != shownPercent) {
                                 shownPercent = percent;
-                                progress(tr("Preparing the update…", "Preparando la actualización…", "Update wird vorbereitet…"), percent);
+                                progress(tr("Preparing the update…", "Preparando la actualización…", "Update wird vorbereitet…", "Préparation de la mise à jour…", "Preparazione dell’aggiornamento…"), percent);
                             }
                         }
-                        progress(tr("Finishing up…", "Terminando…", "Fast fertig…"), -1);
+                        progress(tr("Finishing up…", "Terminando…", "Fast fertig…", "Finalisation…", "Completamento…"), -1);
                         session.fsync(out);
                     }
                     progress(tr("Android is checking the update.\nConfirm when it asks; this can take a minute.",
-                            "Android está comprobando la actualización.\nConfirma cuando te lo pida; puede tardar un minuto.", "Android prüft das Update.\nBestätige die Nachfrage. Das kann kurz dauern."), -1);
+                            "Android está comprobando la actualización.\nConfirma cuando te lo pida; puede tardar un minuto.", "Android prüft das Update.\nBestätige die Nachfrage. Das kann kurz dauern.", "Android vérifie la mise à jour.\nConfirmez lorsque le message apparaît. Cela peut prendre une minute.", "Android sta verificando l’aggiornamento.\nConferma quando richiesto. Potrebbe volerci un minuto."), -1);
                     Intent status = new Intent(this, LauncherActivity.class).setAction(ACTION_INSTALL_STATUS);
                     android.app.PendingIntent pending = android.app.PendingIntent.getActivity(this, 0, status,
                             android.app.PendingIntent.FLAG_MUTABLE | android.app.PendingIntent.FLAG_UPDATE_CURRENT);
@@ -1068,7 +1085,7 @@ public class LauncherActivity extends Activity {
             } catch (Exception e) {
                 Log.w(TAG, "update failed", e);
                 progressDone();
-                say(tr("Update failed: ", "Falló la actualización: ", "Update fehlgeschlagen: ") + e.getMessage());
+                say(tr("Update failed: ", "Falló la actualización: ", "Update fehlgeschlagen: ", "Échec de la mise à jour : ", "Aggiornamento non riuscito: ") + e.getMessage());
                 ui.post(() -> {
                     busy = false;
                     refresh();
@@ -1081,7 +1098,7 @@ public class LauncherActivity extends Activity {
         int status = intent.getIntExtra(android.content.pm.PackageInstaller.EXTRA_STATUS, -999);
         if (status == android.content.pm.PackageInstaller.STATUS_PENDING_USER_ACTION) {
             progress(tr("Confirm the update in Android's prompt.\nWhen it's installed, open Stadium Recomp again.",
-                    "Confirma la actualización en el aviso de Android.\nCuando esté instalada, vuelve a abrir Stadium Recomp.", "Bestätige das Update in Android.\nÖffne Stadium Recomp nach der Installation erneut."), -1);
+                    "Confirma la actualización en el aviso de Android.\nCuando esté instalada, vuelve a abrir Stadium Recomp.", "Bestätige das Update in Android.\nÖffne Stadium Recomp nach der Installation erneut.", "Confirmez la mise à jour dans la fenêtre Android.\nAprès l’installation, relancez Stadium Recomp.", "Conferma l’aggiornamento nella finestra di Android.\nDopo l’installazione riapri Stadium Recomp."), -1);
             Intent confirm = intent.getParcelableExtra(Intent.EXTRA_INTENT);
             if (confirm != null) startActivity(confirm);
             return;
@@ -1090,7 +1107,7 @@ public class LauncherActivity extends Activity {
         busy = false;
         refresh();
         if (status != android.content.pm.PackageInstaller.STATUS_SUCCESS) {
-            say(tr("Update not installed: ", "Actualización no instalada: ", "Update nicht installiert: ") + intent.getStringExtra(android.content.pm.PackageInstaller.EXTRA_STATUS_MESSAGE));
+            say(tr("Update not installed: ", "Actualización no instalada: ", "Update nicht installiert: ", "Mise à jour non installée : ", "Aggiornamento non installato: ") + intent.getStringExtra(android.content.pm.PackageInstaller.EXTRA_STATUS_MESSAGE));
         }
     }
 

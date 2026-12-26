@@ -8,7 +8,7 @@
   "type": "recomp",
   "upstream": "https://github.com/bearfeet0511/PokemonStadiumRecomp",
   "license": "GPL-3.0-only",
-  "description": "Android port with a dual-screen battle panel, four graphics profiles and optional HD texture packs. German artwork and commentary load directly from your German ROM. Requires Vulkan and your own US v1.0 ROM.",
+  "description": "Android port with a dual-screen battle panel, four graphics profiles and optional HD packs. Add a German, Spanish, French or Italian ROM for text, artwork and commentary. Requires Vulkan and your own US v1.0 ROM.",
   "dual_screen": true,
   "asset_pattern": "^StadiumRecomp-android-.*-[0-9]+\\.apk$",
   "assets": [
@@ -33,7 +33,7 @@
     },
     {
       "id": "language",
-      "label": "Optional Pokémon Stadium language ROM (German, Spanish or French)",
+      "label": "Optional Pokémon Stadium language ROM (German, Spanish, French or Italian)",
       "optional": true,
       "accepted": [
         {
@@ -50,6 +50,11 @@
           "sha1": "4f7267ccaba4a8a9b0ae2cb89e191bc69b153ddc",
           "label": "France (NPOF)",
           "format": "z64"
+        },
+        {
+          "sha1": "db5f2797c377fa8957b97465fc5738d6999ff240",
+          "label": "Italy (NPOI)",
+          "format": "z64"
         }
       ],
       "convert_from": [
@@ -59,7 +64,7 @@
       "delivery": {
         "mode": "in_app_picker"
       },
-      "instructions_md": "Select the US v1.0 ROM first. Under **Language**, tap **Choose the German, Spanish or French Pokémon Stadium ROM**. Selecting your second ROM activates its language. All three provide localized text and Pokémon names. German also adds trainer nicknames, commentary and artwork for menus, battles and minigames. No HD pack is needed."
+      "instructions_md": "Select US v1.0 first. Use the language ROM picker to import your second ROM. It supplies text, Pokémon and move names, trainer nicknames, commentary and artwork. Switch between imported languages under **Language**. No HD pack is needed."
     },
     {
       "id": "hd_textures",

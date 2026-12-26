@@ -39,7 +39,7 @@
 #include <SDL.h>
 #include "app_paths.h"
 #include "render/rt64_texture_cache.h"
-#include "german_htc_keys.h"
+#include "localized_htc_keys.h"
 #include <SDL_syswm.h>
 #endif
 
@@ -415,12 +415,20 @@ pokestadium::renderer::RT64Context::RT64Context(uint8_t* rdram,
         auto& pack = app->textureCache->htc;
         if (!pack.open(pkmnstadium::exe_dir() / "stadium.htc.raw")) {
             std::fprintf(stderr, "[htc] invalid or missing cache, using original textures\n");
-        } else if (pkmnstadium::recompui::startup_german_rom()) {
-            // Alias existing cache records only. Native German keys win.
-            for (auto [german, us] : pkmnstadium::language::german_htc_keys) {
-                const auto it = pack.entries.find(us);
-                if (it != pack.entries.end()) pack.entries.try_emplace(german, it->second);
-            }
+        } else {
+            const auto lang = pkmnstadium::recompui::startup_language();
+            auto add_aliases = [&](const auto& keys) {
+                for (auto [localized, us] : keys) {
+                    const auto it = pack.entries.find(us);
+                    if (it != pack.entries.end()) pack.entries.try_emplace(localized, it->second);
+                }
+            };
+            using namespace pkmnstadium::language;
+            if (lang == "de" || lang == "fr" || lang == "es" || lang == "it") add_aliases(common_htc_keys);
+            if (lang == "de") add_aliases(de_htc_keys);
+            if (lang == "fr") add_aliases(fr_htc_keys);
+            if (lang == "es") add_aliases(es_htc_keys);
+            if (lang == "it") add_aliases(it_htc_keys);
         }
     }
 #endif

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.0-beta16
+
+Android version code 17. All five languages (English, German, French, Spanish and Italian) were tested on the AYN Thor with HD texture packs enabled and disabled.
+
+- Added Italian and expanded French and Spanish on Android to match German, including commentary, artwork, opponent nicknames, launcher dialogs and the battle panel.
+- Added a language picker that remembers each imported ROM. All languages still require US v1.0.
+- Extended RT64 texture matching and Stadium4x export to France, Spain and Italy. Added Italian to the Recompa manifest and desktop launcher.
+
 ## 0.2.0-beta15
 
 Android version code 16. Manual backup and restore were tested on the AYN Thor.

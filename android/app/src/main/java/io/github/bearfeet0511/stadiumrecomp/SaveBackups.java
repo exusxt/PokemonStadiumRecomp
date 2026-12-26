@@ -99,7 +99,7 @@ final class SaveBackups {
     }
 
     static byte[] checked(InputStream input, boolean stadium, String hash) throws IOException {
-        if (input == null) throw new IOException(tr("Cannot read backup", "Copia ilegible", "Sicherung nicht lesbar"));
+        if (input == null) throw new IOException(tr("Cannot read backup", "Copia ilegible", "Sicherung nicht lesbar", "Impossible de lire la copie", "Impossibile leggere il backup"));
         ByteArrayOutputStream data = new ByteArrayOutputStream();
         byte[] buffer = new byte[8192];
         int n;
@@ -111,7 +111,7 @@ final class SaveBackups {
         if ((stadium ? bytes.length != 131072 : bytes.length < 32768 || bytes.length > 1024 * 1024)
                 || (hash != null && !hash.equals(SaveSync.sha256(bytes)))) {
             throw new IOException(tr("Invalid save size or checksum", "Tamaño o suma de verificación incorrectos",
-                    "Dateigröße oder Prüfsumme stimmt nicht"));
+                    "Dateigröße oder Prüfsumme stimmt nicht", "Taille ou somme de contrôle incorrecte", "Dimensioni o somma di controllo non valide"));
         }
         return bytes;
     }

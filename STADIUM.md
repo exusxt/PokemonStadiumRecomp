@@ -128,19 +128,26 @@ Android status (2026-11-16, Thor): boots, runs smoothly, sound works, gamepad in
 - The debug APK doubled from 371 to 739 MB between builds (unexplained).
 - Player 2-4 carts on Android (fixed 2026-11-25, `636c87d`): `android_launcher_stub.cpp` only connected port 1, so Stadium never saw a Transfer Pak on port 2 (user's USA Blue in slot 2 "not recognised"). A port with a `pN_rom` is now connected, on the next gamepad or with idle input.
 
-## German localization
+## European language ROMs
 
-Select Deutsch (desktop index 3, `language=de`) and supply a German Stadium ROM in addition to US v1.0. Android checks NPOD and MD5 `24be2ccb0dea0755908c02bf67e22fe5` after byte-order conversion, then remembers the file as `language_rom_de`. The US code runs unchanged. No German assets ship with the project.
+US v1.0 supplies the executable for every language. Desktop supports localized text and launcher strings. Android also uses the selected ROM for artwork, audio, trainer nicknames and battle panel data. The launcher normalizes byte order, verifies the region and MD5, and remembers each file under `language_rom_<code>`. No ROM assets ship with the project.
+
+| Language | Code | Header | Announcer entries |
+| --- | --- | --- | --- |
+| German | de | NPOD | 657 |
+| Spanish | es | NPOS | 657 |
+| French | fr | NPOF | 657 |
+| Italian | it | NPOI | 658 |
 
 - Text: the existing archive scanner finds 47 sections at 0x764DB0 in the tested copy. The US game uses the first 46. Section 36 lists 151 species in Pokédex order and section 37 lists 165 moves.
 - Names: Android wraps the draw, width and battle message functions in `extras.c`. The panel shares the display lookup. A party record stores the Pokédex number at +0 and the nickname at +0x30. Only an exact match for that species' US default name gets a localized display pointer. A custom nickname identical to that default is indistinguishable. No writes to player records or saves.
-- Built-in teams: Android copies only the 11-byte nickname fields from the matching German trainer archive (0x876000) into the in-memory US archive (0x898000). See `func_8002BFC4` in 2C1C0.c. Groups 0–22 and 29 repeat in round two. Rental pools are separate.
-- Artwork (Android, after beta12). The loader checks the German image CRC, then prepares 17 localized UI archives and texture slices from four model fragments. The Android linker wraps the US Yay0 decompressor. Each replacement requires a matching output size and CRC in word-swapped RDRAM. The common menu, main menu and Stadium selection archives are reordered for US segment offsets. Model code and geometry stay US. Background 3 is read from the ROM extension after textdata, and the changed 40×40 icon is mirrored into the runtime cartridge. Identical images keep their existing storage. No graphics are written into the user's ROM files.
-- With HD textures disabled, verify the area labels, cup selection, badges, Kids Club and battle types in German. Check for `[language] German ROM artwork ready` on startup. Re-enable a Stadium4x pack and repeat. The RT64 cache adds aliases for known German Rice keys only if a matching US entry is present. A pack's explicit German entry takes precedence. Restart in English to check the original graphics.
-- Audio: 373A0.c reads six relative offsets from the US archive at 0x15C0000. Android relocates the German archive from 0x1596000 as a unit so the nested sequence tables, wave data and 657 announcer streams stay together. The extra bytes fit in verified US padding. PI DMA and the KSEG1 mirror see the same data. The US aspMain microcode and task dispatcher are unchanged.
-- The trainer and audio loaders check their respective archive CRCs independently and keep the US data on mismatch. To test on Android, restart after choosing German, check a Team Rocket battle and the second display, then switch to English and restart.
+- Built-in teams: Android copies only the 11-byte nickname fields from the matching regional trainer archive (0x876000) into the in-memory US archive (0x898000). See `func_8002BFC4` in 2C1C0.c. Groups 0–22 and 29 repeat in round two. Rental pools are separate.
+- Artwork uses regional archive offsets and CRCs in `language.cpp`. The Yay0 wrapper checks decompressed US size and CRC before replacing graphics. Menu and badge ordering varies by region. Preserve US model geometry and code. The background uses the ROM extension and the icon is mirrored into the runtime cartridge.
+- RT64 adds aliases for regional Rice keys only when the corresponding US entry exists. Explicit regional replacements take priority. Stadium4x uses the same US layout for all five export options.
+- Audio uses six relative offsets at 0x15C0000, read by 373A0.c. German and French banks from 0x1596000 fit in the US space including padding. For Spain and Italy, banks 5 and 6 move together into the ROM extension after text and artwork. The loader adjusts the offsets and length for PI DMA and the KSEG1 mirror. US aspMain and the task dispatcher remain unchanged.
+- Trainer and audio CRC checks independently retain US data on mismatch. On Android check cup selection, badges, Kids Club, commentary, trainer nicknames and the second display in each language. Repeat with a matching HD pack and switch back to English.
 
-## Spanish / French (findings, 2026-11-25; requested by a player)
+## Spanish / French (historical findings, 2026-11-25; requested by a player)
 The user allowed reading the 3DS port's bundled ES/FR ROMs **for analysis only** (2026-11-25). Releases must still take the player's own ROM; nothing from those files goes in the repo.
 - ES ROM: header `NPOS`, MD5 `d14a499bc4e324974eae3e42dec58625`; FR: `NPOF`, MD5 `0e85a098d0f0e8a7eb572a69612a6873`; US is `NPOE`. Unverified whether these are clean dumps (check the header CRC).
 - They are different builds of the code (PAL): only ~half of the US segments are found in the ES ROM, at shifted offsets. So the realistic route, which the 3DS port took, is US code + the other language's data.

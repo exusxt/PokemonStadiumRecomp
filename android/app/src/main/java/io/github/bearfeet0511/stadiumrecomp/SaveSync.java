@@ -116,14 +116,14 @@ final class SaveSync {
                     warnings.add(Lang.tr("Player " + p + "'s save changed both in Stadium and elsewhere. Using the original; "
                             + "Stadium's version was kept as saves/backups/" + keep.getName() + ".",
                             "La partida del jugador " + p + " cambió en Stadium y fuera de él. Se usa la original; "
-                            + "la versión de Stadium se guardó como saves/backups/" + keep.getName() + ".", "Spielstand von Spieler " + p + " an beiden Orten geändert. Das Original wird verwendet. Die App-Kopie liegt unter saves/backups/" + keep.getName() + "."));
+                            + "la versión de Stadium se guardó como saves/backups/" + keep.getName() + ".", "Spielstand von Spieler " + p + " an beiden Orten geändert. Das Original wird verwendet. Die App-Kopie liegt unter saves/backups/" + keep.getName() + ".", "La sauvegarde du joueur " + p + " a été modifiée dans Stadium et ailleurs. Le fichier d’origine sera utilisé. La copie de Stadium est conservée dans saves/backups/" + keep.getName() + ".", "Il salvataggio del giocatore " + p + " è cambiato sia in Stadium sia altrove. Verrà usato l’originale. La versione di Stadium è in saves/backups/" + keep.getName() + "."));
                 }
             } catch (SecurityException | IOException e) {
                 Log.w(TAG, "player " + p + " save sync failed", e);
                 warnings.add(Lang.tr("Player " + p + "'s save couldn't be reached (" + e.getMessage()
                         + "). Choose it again in the launcher so changes keep going back to it.",
                         "No se pudo acceder a la partida del jugador " + p + " (" + e.getMessage()
-                        + "). Elígela otra vez en el lanzador para que los cambios se sigan guardando en ella.", "Spielstand von Spieler " + p + " nicht erreichbar (" + e.getMessage() + "). Wähle ihn im Startmenü erneut aus."));
+                        + "). Elígela otra vez en el lanzador para que los cambios se sigan guardando en ella.", "Spielstand von Spieler " + p + " nicht erreichbar (" + e.getMessage() + "). Wähle ihn im Startmenü erneut aus.", "Sauvegarde du joueur " + p + " inaccessible (" + e.getMessage() + "). Sélectionnez-la à nouveau dans le lanceur pour y enregistrer les modifications.", "Salvataggio del giocatore " + p + " non accessibile (" + e.getMessage() + "). Selezionalo di nuovo per continuare a salvare le modifiche nel file."));
             }
         }
         return warnings;

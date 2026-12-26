@@ -14,7 +14,7 @@ Play Pokémon Stadium natively on Android with German commentary, support for us
 | [Stadium4x Builder for Windows](https://github.com/exusxt/PokemonStadiumRecomp/releases/download/0.2.0-beta15/Stadium4x-Builder-Windows.zip) | 215 MiB | Optional tool to create an HD texture pack from your own ROMs. |
 | [Recompa manifest](https://github.com/exusxt/PokemonStadiumRecomp/releases/download/0.2.0-beta15/recompa.json) | 3 KiB | Recompa reads this automatically. Skip it for manual installation. |
 
-**You need your own Pokémon Stadium US v1.0 ROM**, even if you play in German. No game ROM is included. The [release notes](https://github.com/exusxt/PokemonStadiumRecomp/releases/tag/0.2.0-beta15) list SHA-256 checksums for all three downloads.
+**You need your own Pokémon Stadium US v1.0 ROM**, for every language. No game ROM is included. The [release notes](https://github.com/exusxt/PokemonStadiumRecomp/releases/tag/0.2.0-beta15) list SHA-256 checksums for all three downloads.
 
 ![A widescreen battle on the AYN Thor's top screen, with the battle panel on the bottom screen: the team with HP, and the active Pokémon's moves with PP and C-buttons](docs/screenshots/thor-battle.jpg)
 
@@ -63,11 +63,13 @@ Under **Save backups**, choose a writable folder outside the app. If you already
 - **Restore** lists individual files by date. Select one and confirm the destination. The launcher checks its size and, for new backups, its SHA-256 checksum. Older backups have no checksum.
 - Restoring Stadium first backs up the current save. For a Game Boy save, choose player 1 or 2. Restoration switches that player to a separate local copy and disconnects the previous save link. The original file stays unchanged. Future changes stay in the app until you link a file again.
 
-### Play in German
+### Choose a language
 
-After selecting the US ROM, open **Language** and tap **Choose the German, Spanish or French Pokémon Stadium ROM**. Select your German copy. The launcher checks its region and checksum, remembers the file and switches to **Deutsch**. Press **Spielen** to start. You can use the same flow for Spanish or French game text.
+**Beta15** supports English and German, plus Spanish and French game text and species names. Select the US v1.0 ROM first, then use the language ROM picker to add your regional copy.
 
-The US v1.0 game code still runs. On Android, the German ROM supplies the game text, Pokémon and move names, built-in trainer nicknames and commentary. Selecting **Deutsch** also loads German menu artwork, battle labels and other localized graphics from the German ROM. No HD texture pack is required.
+**Beta16 (source)** — German, Spanish, French and Italian ROMs each supply text, Pokémon and move names, opponent nicknames, artwork and commentary on Android. Import each language ROM once. Tap **Language** to switch between imported languages or return to English. The US v1.0 ROM remains required.
+
+No HD pack is needed. A pack can contain text in a different language. Use a matching pack or disable HD textures to see the original regional artwork.
 
 ### Choose a graphics profile
 
@@ -92,6 +94,8 @@ The importer supports gzip-compressed RGBA8 HTC files with 32-bit Rice keys. HTS
 
 ### Build your own HD texture pack on Windows
 
+The beta15 ZIP supports US and German projects. The builder in the current source also offers **4** for France, **5** for Spain and **6** for Italy.
+
 The optional [Stadium4x Builder](https://github.com/exusxt/PokemonStadiumRecomp/releases/download/0.2.0-beta15/Stadium4x-Builder-Windows.zip) for Windows 11 x64 includes Python and both upscaling models. You supply the ROMs. No game textures or finished packs are included.
 
 1. Extract the ZIP to a folder such as Downloads. If `C:\Stadium4x` already contains files, move that folder first. Run `Stadium4x.cmd`.
@@ -107,9 +111,9 @@ The [changelog](CHANGELOG.md) covers all changes since [upstream beta5](https://
 
 | Area | Changes in this fork |
 | --- | --- |
-| German localization | German game text and launcher support on Android and desktop. Android also translates save management, backups, update messages and the battle panel, including all 165 move names. |
-| Pokémon names | Android displays localized default names for all 151 species in team selection, battles and the lower panel using German, Spanish or French ROMs. Player records and saves stay unchanged. A nickname identical to that species’ default US name displays as the localized name. |
-| Trainer teams and commentary | Android loads German opponent nicknames for both rounds and the built-in quick battle teams, plus six audio banks with 657 announcer clips. Rental pools stay unchanged. If either archive fails validation, only that component falls back to US data. |
+| Localization (current source) | German, Spanish, French and Italian game text and launcher support on Android and desktop. Android also translates save management, backups, update messages and the battle panel, including all 165 move names. |
+| Pokémon names | Android displays localized default names for all 151 species in team selection, battles and the lower panel using the selected language ROM. Player records and saves stay unchanged. A nickname identical to that species’ default US name displays as the localized name. |
+| Trainer teams and commentary | Android loads localized opponent nicknames for both rounds and the built-in quick battle teams, plus six audio banks with 657 announcer clips (658 in Italian). Rental pools stay unchanged. If either archive fails validation, only that component falls back to US data. |
 | Graphics | Choose from four [graphics profiles](#choose-a-graphics-profile). RT64 loads imported HD textures on demand. |
 | Waking the device | Fixed the black upper screen after closing and reopening the Thor while audio and the lower screen continued working. |
 | Team selection | Fixed colored and white rectangles behind N64 buttons, hands and Poké Balls after the first Stadium battle. |
@@ -163,7 +167,7 @@ Widescreen battles, 60 fps and the language are in the launcher's **Settings**. 
 
 - Widescreen: trainer name boxes start at the screen edge and jump into place as they slide in, and some full-screen move effects (Surf's blue tint, Stun Spore and others) stop short of the screen edges. The team-confirm screen's fade stays 4:3; menus are 4:3 on purpose.
 - 60 fps: some Pokémon look see-through or split for a moment when they move quickly (seen on Slowbro, Dragonite, Gastly).
-- German ROM artwork and commentary are Android features. Other languages and desktop builds may still show English artwork and use the English announcer.
+- Regional ROM artwork and commentary are Android features. Desktop builds retain US graphics and audio.
 - Android: GB Tower takes about 50 seconds to load and its picture is off-centre.
 - Inherited from upstream: see [`ISSUES.md`](ISSUES.md).
 

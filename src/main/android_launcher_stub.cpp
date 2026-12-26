@@ -68,7 +68,7 @@ PortAssignment port_assignment(int port) {
 bool startup_fullscreen() { return true; }
 std::string startup_graphics_api() { return "vulkan"; }
 
-bool startup_german_rom() { return cfg_value("language") == "de"; }
+std::string startup_language() { return cfg_value("language"); }
 bool startup_hd_textures() { return cfg_value("hd_textures") == "on"; }
 int startup_resolution_multiplier() {
     const auto profile = cfg_value("graphics_profile");

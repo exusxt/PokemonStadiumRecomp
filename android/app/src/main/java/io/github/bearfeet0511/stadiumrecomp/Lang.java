@@ -7,8 +7,7 @@ import java.io.IOException;
 
 /**
  * Text shown by our own screens (launcher, battle panel) in the language chosen
- * in the launcher (launcher.cfg language=en|es|fr|de). Spanish and German have translations;
- * French game text is supported, but our own screens stay in English for now.
+ * in the launcher (launcher.cfg language=en|es|fr|de|it).
  */
 final class Lang {
     private static volatile String language = "en";
@@ -34,8 +33,11 @@ final class Lang {
         set(code);
     }
 
-    static String tr(String english, String spanishText, String germanText) {
+    static String tr(String english, String spanishText, String germanText, String french, String italian) {
         String code = language;
-        return "de".equals(code) ? germanText : "es".equals(code) ? spanishText : english;
+        if ("it".equals(code)) return italian;
+        if ("fr".equals(code)) return french;
+        if ("de".equals(code)) return germanText;
+        return "es".equals(code) ? spanishText : english;
     }
 }
