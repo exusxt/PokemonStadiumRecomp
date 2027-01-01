@@ -2,6 +2,9 @@
 
 [![Available on Recompa](https://recompa.app/badge-en.svg)](https://recompa.app/port/pokemon-stadium-recomp/)
 
+> [!TIP]
+> **This port doesn't work for you?** Try [Stadion](https://github.com/team-hippodrome/stadion) for single-screen devices or [Stadion DS](https://exusxt.github.io/stadion-ds/) for dual-screen devices.
+
 ## Full support for all four European language ROMs on Android
 
 **Deutsch · Français · Español · Italiano · English**
